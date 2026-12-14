@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.6/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "layout": {
+      "contentSize": "42rem",
+      "wideSize": "72rem"
+    }
+  },
+  "styles": {
+    "spacing": {
+      "padding": {
+        "left": "1.25rem",
+        "right": "1.25rem"
+      }
+    },
+    "typography": {
+      "fontFamily": "system-ui, sans-serif",
+      "lineHeight": "1.6"
+    }
+  },
+  "templateParts": [
+    {
+      "area": "header",
+      "name": "header",
+      "title": "Header"
+    }
+  ]
+}
