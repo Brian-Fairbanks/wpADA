@@ -16,3 +16,9 @@ The rendered index page, including the header, footer, and navigation, must meet
 ## Phase 2 — Rebuild page by page
 
 Reuse the verified foundation as each section is rewritten. Review each page’s content and any forms, images, media, or documents it includes. Verify the complete page against the same accessibility criteria before publishing it.
+
+## Deployment with cPanel
+
+cPanel Git Version Control requires a committed `.cpanel.yml` at the repository root, at least one branch, and a clean working tree. Configure the deployment tasks to copy the theme files into the target WordPress installation’s `wp-content/themes/` directory under the chosen theme folder. The server path and deployment configuration are pending. [cPanel Git deployment guide](https://docs.cpanel.net/knowledge-base/web-services/guide-to-git-deployment/)
+
+For manual deployment, open the repository in cPanel Git Version Control, select **Update from Remote**, then select **Deploy HEAD Commit** after confirming the commit has passed accessibility review. A direct push to a cPanel-managed repository with a deployment file can trigger automatic deployment. [cPanel push and pull deployment](https://docs.cpanel.net/knowledge-base/web-services/guide-to-git-deployment/#manual-or-pull-deployment)
