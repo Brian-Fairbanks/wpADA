@@ -1,7 +1,206 @@
 /*
-Theme Name: 2027 ADA
-Description: A minimal WordPress block theme.
+Theme Name: wpADA
+Theme URI: https://www.pflugervillefire.org
+Author: Pflugerville Fire Department / Travis County ESD No. 2
+Description: Accessible custom WordPress theme for Pflugerville Fire Department.
 Version: 0.1.0
 Requires at least: 6.6
-Text Domain: 2027ada
+Text Domain: wpada
 */
+
+:root {
+  --pfd-navy: #1e1b66;
+  --pfd-navy-dark: #141247;
+  --pfd-crimson: #a61c24;
+  --pfd-crimson-dark: #802320;
+  --pfd-gold: #f0d836;
+  --pfd-bg-light: #f4f6f9;
+  --pfd-text: #1c1f24;
+  --pfd-border: #d8dee6;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, sans-serif;
+  color: var(--pfd-text);
+  line-height: 1.5;
+}
+
+.pfd-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pfd-navy-dark);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.pfd-site-header,
+.pfd-site-footer {
+  padding-block: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.pfd-site-brand p,
+.pfd-site-footer p { margin: 0; }
+.pfd-site-brand .wp-block-site-title { font-weight: 700; }
+.pfd-site-footer { border-top: 1px solid var(--pfd-border); }
+.pfd-site-header .wp-block-navigation-item__content:hover,
+.pfd-site-header .wp-block-navigation-item__content:focus-visible {
+  text-decoration: underline;
+}
+
+/* 1. Status Bar */
+.pfd-status-bar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--pfd-border);
+  padding: 12px 0;
+}
+.pfd-status-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.pfd-badges { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.pfd-badge {
+  padding: 6px 12px;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 0.8rem;
+}
+.pfd-badge--danger { background: #1d6f8a; }
+.pfd-badge--burn { background: #1b6b34; }
+.pfd-badge-label { display: block; font-size: 0.7rem; opacity: 0.9; }
+.pfd-search { max-width: 100%; }
+.pfd-search label { display: block; margin-bottom: 4px; }
+.pfd-search-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.pfd-search input { min-width: 0; max-width: 100%; padding: 7px 10px; border: 1px solid #64748b; border-radius: 4px; }
+.pfd-search button { padding: 8px 12px; background: var(--pfd-navy); color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+
+/* 2. Hero */
+.pfd-hero {
+  color: #ffffff;
+  background: linear-gradient(120deg, var(--pfd-navy-dark), var(--pfd-navy));
+}
+.pfd-hero-content { padding-block: clamp(2.5rem, 8vw, 5rem); }
+.pfd-eyebrow { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; color: var(--pfd-gold); margin-bottom: 8px; }
+.pfd-hero h1 { font-size: clamp(1.875rem, 5vw + 0.75rem, 2.75rem); line-height: 1.15; margin: 0 0 16px; overflow-wrap: anywhere; }
+.pfd-hero-sub { max-width: 60ch; font-size: 1.15rem; margin-bottom: 24px; }
+.pfd-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.pfd-btn {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 4px;
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.pfd-btn--primary { background: var(--pfd-crimson); color: #ffffff; }
+.pfd-btn--outline { border: 2px solid #ffffff; color: #ffffff; }
+.pfd-btn--gold { background: var(--pfd-gold); color: #111111; }
+
+/* 3. Stats Strip */
+.pfd-stats-strip { background: var(--pfd-navy); color: #ffffff; padding: 20px 0; }
+.pfd-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+}
+.pfd-stat-card {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 16px;
+  border-radius: 6px;
+  text-align: center;
+}
+.pfd-stat-label { display: block; font-size: 0.85rem; opacity: 0.9; margin-bottom: 4px; }
+.pfd-stat-number { font-size: 1.85rem; font-weight: 800; }
+
+/* 4. Help Panel */
+.pfd-help-header {
+  background: var(--pfd-crimson);
+  color: #ffffff;
+  padding: 16px 0;
+}
+.pfd-help-header h2 { margin: 0; font-size: 1.6rem; }
+.pfd-help-body { padding: 36px 20px 48px; }
+.pfd-help-intro { font-size: 1.02rem; margin-bottom: 28px; color: #2d3748; }
+
+.pfd-service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+.pfd-service-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid var(--pfd-border);
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  text-decoration: none;
+  color: inherit;
+}
+.pfd-service-card:hover,
+.pfd-service-card:focus-visible {
+  border-color: var(--pfd-crimson);
+}
+.pfd-card-text { min-width: 0; overflow-wrap: anywhere; }
+.pfd-card-icon {
+  font-size: 2.2rem;
+  line-height: 1;
+  background: var(--pfd-bg-light);
+  padding: 14px;
+  border-radius: 8px;
+}
+.pfd-card-text h3 { margin: 0 0 6px; font-size: 1.15rem; color: var(--pfd-text); }
+.pfd-card-text p { margin: 0; font-size: 0.92rem; color: #4a5568; }
+
+.pfd-important-links h3 {
+  font-size: 1.4rem;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--pfd-border);
+}
+.pfd-links-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 24px;
+}
+.pfd-links-columns ul { list-style: none; margin: 0; padding: 0; }
+.pfd-links-columns li { margin-bottom: 10px; }
+.pfd-links-columns a { color: #2b4c7e; text-decoration: none; font-weight: 500; }
+.pfd-links-columns a:hover { text-decoration: underline; color: var(--pfd-crimson); }
+
+/* 5. Statutory Notice & Story */
+.pfd-notices-section { background: var(--pfd-bg-light); padding: 48px 0; border-top: 1px solid var(--pfd-border); }
+.pfd-notices-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 24px;
+}
+.pfd-tax-box {
+  background: #ffffff;
+  padding: 24px;
+  border: 1px solid var(--pfd-border);
+  border-top: 4px solid var(--pfd-crimson);
+}
+.pfd-tax-box h2 { margin: 0 0 8px; font-size: 1.2rem; text-align: center; }
+.pfd-tax-box hr { border: 0; border-top: 2px solid var(--pfd-crimson); margin: 0 0 16px; }
+.pfd-tax-box p { font-size: 0.85rem; color: #333; }
+.pfd-story-box {
+  background: var(--pfd-crimson-dark);
+  color: #ffffff;
+  padding: 28px;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}

@@ -19,6 +19,6 @@ Reuse the verified foundation as each section is rewritten. Review each page’s
 
 ## Deployment with cPanel
 
-cPanel Git Version Control requires a committed `.cpanel.yml` at the repository root, at least one branch, and a clean working tree. The deployment copies `style.css`, `theme.json`, `parts/`, and `templates/` to the staging theme directory at `/home/pfluge/public_html/pstaging/wp-content/themes/wpADA`. [cPanel Git deployment guide](https://docs.cpanel.net/knowledge-base/web-services/guide-to-git-deployment/)
+cPanel Git Version Control requires a committed `.cpanel.yml` at the repository root, at least one branch, and a clean working tree. The deployment copies `functions.php`, `style.css`, `theme.json`, `parts/`, `patterns/`, and `templates/` to the staging theme directory at `/home/pfluge/public_html/pstaging/wp-content/themes/wpADA`. [cPanel Git deployment guide](https://docs.cpanel.net/knowledge-base/web-services/guide-to-git-deployment/)
 
 For manual deployment, open the repository in cPanel Git Version Control, select **Update from Remote**, then select **Deploy HEAD Commit** after confirming the commit has passed accessibility review. A direct push to a cPanel-managed repository with a deployment file can trigger automatic deployment. [cPanel push and pull deployment](https://docs.cpanel.net/knowledge-base/web-services/guide-to-git-deployment/#manual-or-pull-deployment)
