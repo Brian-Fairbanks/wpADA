@@ -1,5 +1,9 @@
 ---
 deployment:
   tasks:
-    - export THEME_DIR=/home/pfluge/public_html/pstaging/wp-content/themes/wpADA
-    - /bin/mkdir -p "$THEME_DIR" && /bin/cp -R functions.php style.css theme.json parts patterns templates "$THEME_DIR/"
+    - export THEME_DIR=/home/pfluge/public_html/portalstaging/wp-content/themes/wpADA
+    - >-
+      if [ ! . -ef "$THEME_DIR" ]; then
+      /bin/mkdir -p "$THEME_DIR" &&
+      /bin/cp -R functions.php style.css theme.json parts patterns templates "$THEME_DIR/";
+      fi
