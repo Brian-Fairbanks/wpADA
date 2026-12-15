@@ -19,9 +19,9 @@ $badge_groups = array(
         array( 'budget-award', 'GFOA Distinguished Budget Presentation Award', 'https://www.gfoa.org/budget-award' ),
     ),
     'Texas Transparency Stars' => array(
-        array( 'traditional-finances', 'Traditional Finances', 'https://comptroller.texas.gov/transparency/local/stars/finances.php' ),
-        array( 'debt-obligations', 'Debt Obligations', 'https://comptroller.texas.gov/transparency/local/stars/debt.php' ),
-        array( 'open-government', 'Open Government and Compliance', 'https://comptroller.texas.gov/transparency/local/stars/open.php' ),
+        array( 'traditional-finances', 'Texas Transparency Star for Traditional Finances', 'https://comptroller.texas.gov/transparency/local/stars/finances.php' ),
+        array( 'debt-obligations', 'Texas Transparency Star for Debt Obligations', 'https://comptroller.texas.gov/transparency/local/stars/debt.php' ),
+        array( 'open-government', 'Texas Transparency Star for Open Government and Compliance', 'https://comptroller.texas.gov/transparency/local/stars/open.php' ),
     ),
 );
 $social_links = array(
@@ -39,26 +39,27 @@ $footer_menu = wp_nav_menu( array(
     'echo' => false,
 ) );
 ?>
-<div class="pfd-footer-recognition">
-  <div class="pfd-container">
-    <?php foreach ( $badge_groups as $heading => $badges ) : ?>
-      <h2><?php echo esc_html( $heading ); ?></h2>
+<?php foreach ( $badge_groups as $heading => $badges ) : ?>
+  <?php $is_ribbon = 'Awards and credentials' === $heading; ?>
+  <div class="<?php echo $is_ribbon ? 'pfd-footer-ribbon' : 'pfd-footer-transparency'; ?>">
+    <div class="pfd-container" role="region" aria-label="<?php echo esc_attr( $heading ); ?>"<?php if ( $is_ribbon ) : ?> tabindex="0"<?php endif; ?>>
       <ul class="pfd-footer-badges" role="list">
         <?php foreach ( $badges as list( $file, $label, $url ) ) : ?>
           <?php $image = wpada_image_data_uri( 'footer-badges/' . $file . '.webp' ); ?>
           <li>
             <a class="pfd-footer-badge"<?php if ( $url ) : ?> href="<?php echo esc_url( $url ); ?>"<?php endif; ?>>
               <?php if ( $image ) : ?>
-                <img src="<?php echo esc_attr( $image ); ?>" alt="" loading="lazy" decoding="async">
+                <img src="<?php echo esc_attr( $image ); ?>" alt="<?php echo esc_attr( $label ); ?>" loading="lazy" decoding="async">
+              <?php else : ?>
+                <span><?php echo esc_html( $label ); ?></span>
               <?php endif; ?>
-              <span><?php echo esc_html( $label ); ?></span>
             </a>
           </li>
         <?php endforeach; ?>
       </ul>
-    <?php endforeach; ?>
+    </div>
   </div>
-</div>
+<?php endforeach; ?>
 
 <div class="pfd-container pfd-site-footer">
   <div class="pfd-footer-columns">
