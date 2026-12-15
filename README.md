@@ -19,6 +19,8 @@ Reuse the verified foundation as each section is rewritten. Review each page’s
 
 ## Deployment with cPanel
 
+Bump the theme version in `style.css` when adding or renaming patterns so WordPress refreshes its pattern list. [WordPress pattern cache](https://developer.wordpress.org/reference/classes/wp_theme/get_pattern_cache/)
+
 cPanel Git Version Control requires a committed `.cpanel.yml` at the repository root, at least one branch, and a clean working tree. The staging theme directory is `/home/pfluge/public_html/portalstaging/wp-content/themes/wpADA`. [cPanel Git deployment guide](https://docs.cpanel.net/knowledge-base/web-services/guide-to-git-deployment/)
 
 After accessibility review, open the repository in cPanel Git Version Control and select **Update from Remote**. If the repository path is the staging theme directory, this updates the theme in place. If the checkout is in a separate directory, select **Deploy HEAD Commit** to copy the theme files to `wpADA`. A direct push to a cPanel-managed repository can trigger automatic deployment. [cPanel push and pull deployment](https://docs.cpanel.net/knowledge-base/web-services/guide-to-git-deployment/#manual-or-pull-deployment)

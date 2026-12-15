@@ -16,11 +16,14 @@ add_action( 'after_setup_theme', 'wpada_setup' );
  * Enqueue the front-end stylesheet.
  */
 function wpada_enqueue_assets() {
-    wp_enqueue_style(
-        'wpada-style',
-        get_stylesheet_uri(),
-        array(),
-        wp_get_theme()->get( 'Version' )
-    );
+    // Serve the theme CSS with the page when the host blocks direct theme file requests.
+    $stylesheet = file_get_contents( get_theme_file_path( 'style.css' ) );
+    if ( false === $stylesheet ) {
+        return;
+    }
+
+    wp_register_style( 'wpada-style', false );
+    wp_enqueue_style( 'wpada-style' );
+    wp_add_inline_style( 'wpada-style', $stylesheet );
 }
 add_action( 'wp_enqueue_scripts', 'wpada_enqueue_assets' );
