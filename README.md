@@ -25,4 +25,4 @@ cPanel Git Version Control requires a committed `.cpanel.yml` at the repository 
 
 After accessibility review, open the repository in cPanel Git Version Control and select **Update from Remote**. If the repository path is the staging theme directory, this updates the theme in place. If the checkout is in a separate directory, select **Deploy HEAD Commit** to copy the theme files to `wpADA`. A direct push to a cPanel-managed repository can trigger automatic deployment. [cPanel push and pull deployment](https://docs.cpanel.net/knowledge-base/web-services/guide-to-git-deployment/#manual-or-pull-deployment)
 
-The deployment includes the optimized `department-and-iso.webp` and `fire-engine.webp` images under `assets/images/`.
+The deployment includes the optimized header and hero images and the WebP files under `assets/images/footer-badges/`.
