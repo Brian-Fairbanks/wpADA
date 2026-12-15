@@ -4,6 +4,7 @@ deployment:
     - export THEME_DIR=/home/pfluge/public_html/portalstaging/wp-content/themes/wpADA
     - >-
       if [ ! . -ef "$THEME_DIR" ]; then
-      /bin/mkdir -p "$THEME_DIR" &&
-      /bin/cp -R functions.php style.css theme.json parts patterns templates "$THEME_DIR/";
+      /bin/mkdir -p "$THEME_DIR/assets/images" &&
+      /bin/cp -R functions.php style.css theme.json parts patterns templates "$THEME_DIR/" &&
+      /bin/cp assets/images/department-crest.webp assets/images/fire-engine.webp "$THEME_DIR/assets/images/";
       fi

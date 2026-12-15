@@ -5,6 +5,8 @@
  * Categories: featured
  * Inserter: no
  */
+
+$hero = wpada_image_data_uri( 'fire-engine.webp' );
 ?>
 <!-- wp:html -->
   <!-- 1. TOP SAFETY STATUS & UTILITY BAR -->
@@ -32,53 +34,25 @@
 
   <!-- 2. DEPARTMENT HERO -->
   <section class="pfd-hero" aria-labelledby="pfd-hero-heading">
+    <?php if ( '' !== $hero ) : ?>
+    <div class="pfd-hero-photo">
+      <img src="<?php echo esc_attr( $hero ); ?>" width="1600" height="1130" fetchpriority="high" alt="">
+    </div>
+    <?php endif; ?>
     <div class="pfd-container pfd-hero-content">
-      <p class="pfd-eyebrow">TRAVIS COUNTY EMERGENCY SERVICES DISTRICT NO. 2</p>
-      <h1 id="pfd-hero-heading">Always Training. Always Ready.</h1>
+      <p class="pfd-eyebrow">Pflugerville Fire Department</p>
+      <h1 id="pfd-hero-heading"><span>Always Training.</span> <span>Always Ready.</span></h1>
       <p class="pfd-hero-sub">Providing rapid fire suppression, advanced emergency medical care, and community risk reduction across 77 square miles.</p>
       <div class="pfd-hero-actions">
-        <a href="#how-can-we-help" class="pfd-btn pfd-btn--primary">Citizen Services</a>
+        <a href="#how-can-we-help" class="pfd-btn pfd-btn--gold">Citizen Services</a>
         <a href="<?php echo esc_url( home_url( '/careers/' ) ); ?>" class="pfd-btn pfd-btn--outline">Join Our Department</a>
       </div>
     </div>
   </section>
 
-  <!-- 3. DEPARTMENT IMPACT STATS -->
-  <section class="pfd-stats-strip" aria-label="Department Key Statistics">
-    <div class="pfd-container pfd-stats-grid">
-      <div class="pfd-stat-card">
-        <span class="pfd-stat-label">Calls for Service Answered in 2025</span>
-        <strong class="pfd-stat-number">14,389</strong>
-      </div>
-      <div class="pfd-stat-card">
-        <span class="pfd-stat-label">Years Serving Our Community</span>
-        <strong class="pfd-stat-number">70</strong>
-      </div>
-      <div class="pfd-stat-card">
-        <span class="pfd-stat-label">ISO Public Protection Class</span>
-        <strong class="pfd-stat-number">1</strong>
-      </div>
-      <div class="pfd-stat-card">
-        <span class="pfd-stat-label">Service Area Size</span>
-        <strong class="pfd-stat-number">77 mi²</strong>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. JFRD-STYLE "HOW CAN WE HELP YOU?" CITIZEN PORTAL -->
-  <section id="how-can-we-help" class="pfd-help-section">
-    <div class="pfd-help-header">
-      <div class="pfd-container">
-        <h2>How can we help you?</h2>
-      </div>
-    </div>
-
-    <div class="pfd-container pfd-help-body">
-      <p class="pfd-help-intro">
-        <strong>Welcome to PflugervilleFire.org</strong>, the online service portal for Travis County Emergency Services District No. 2. Use the quick-access panels below to request public records, find your nearest fire station, apply for a burn permit, or explore firefighting careers. <strong>For emergencies, always dial 9-1-1.</strong>
-      </p>
-
-      <!-- 3x2 Service Cards -->
+  <section id="how-can-we-help" class="pfd-help-section" aria-labelledby="pfd-services-heading">
+    <div class="pfd-container">
+      <h2 id="pfd-services-heading">How can we help you?</h2>
       <div class="pfd-service-grid">
         <a href="<?php echo esc_url( home_url( '/fire-stations/' ) ); ?>" class="pfd-service-card">
           <div class="pfd-card-icon" aria-hidden="true">🚒</div>
@@ -128,30 +102,52 @@
           </div>
         </a>
       </div>
+    </div>
+  </section>
 
-      <!-- 3-Column Important Links -->
-      <div class="pfd-important-links">
-        <h3>Important Links</h3>
-        <div class="pfd-links-columns">
-          <ul>
-            <li><a href="<?php echo esc_url( home_url( '/tax-rate-notice/' ) ); ?>">2026 Tax Rate Notice</a></li>
-            <li><a href="<?php echo esc_url( home_url( '/board-meetings/' ) ); ?>">ESD No. 2 Board Meetings &amp; Agendas</a></li>
-            <li><a href="<?php echo esc_url( home_url( '/purchasing/' ) ); ?>">Purchasing, RFPs &amp; Bids</a></li>
-            <li><a href="<?php echo esc_url( home_url( '/fire-safety/' ) ); ?>">Home Fire &amp; Sparkler Safety</a></li>
-          </ul>
-          <ul>
-            <li><a href="<?php echo esc_url( home_url( '/emergency-preparedness/' ) ); ?>">Emergency Preparedness</a></li>
-            <li><a href="<?php echo esc_url( home_url( '/hydrant-info/' ) ); ?>">Fire Hydrant Maintenance &amp; Info</a></li>
-            <li><a href="<?php echo esc_url( home_url( '/cpr-classes/' ) ); ?>">Learn CPR &amp; Stop the Bleed</a></li>
-            <li><a href="<?php echo esc_url( home_url( '/community-outreach/' ) ); ?>">Community Outreach &amp; Events</a></li>
-          </ul>
-          <ul>
-            <li><a href="<?php echo esc_url( home_url( '/faq/' ) ); ?>">Frequently Asked Questions (FAQ)</a></li>
-            <li><a href="<?php echo esc_url( home_url( '/calling-911/' ) ); ?>">Information About Calling 9-1-1</a></li>
-            <li><a href="<?php echo esc_url( home_url( '/share-your-story/' ) ); ?>">Because We Care: Share Your Story</a></li>
-            <li><a href="<?php echo esc_url( home_url( '/feedback/' ) ); ?>">Submit a Concern or Compliment</a></li>
-          </ul>
-        </div>
+  <section class="pfd-stats-strip" aria-label="Department Key Statistics">
+    <div class="pfd-container pfd-stats-grid">
+      <div class="pfd-stat-card">
+        <span class="pfd-stat-label">Calls for Service Answered in 2025</span>
+        <strong class="pfd-stat-number">14,389</strong>
+      </div>
+      <div class="pfd-stat-card">
+        <span class="pfd-stat-label">Years Serving Our Community</span>
+        <strong class="pfd-stat-number">70</strong>
+      </div>
+      <div class="pfd-stat-card">
+        <span class="pfd-stat-label">ISO Public Protection Class</span>
+        <strong class="pfd-stat-number">1</strong>
+      </div>
+      <div class="pfd-stat-card">
+        <span class="pfd-stat-label">Service Area Size</span>
+        <strong class="pfd-stat-number">77 mi²</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="pfd-important-links" aria-labelledby="pfd-important-links-heading">
+    <div class="pfd-container">
+      <h2 id="pfd-important-links-heading">Important Links</h2>
+      <div class="pfd-links-columns">
+        <ul>
+          <li><a href="<?php echo esc_url( home_url( '/tax-rate-notice/' ) ); ?>">2026 Tax Rate Notice</a></li>
+          <li><a href="<?php echo esc_url( home_url( '/board-meetings/' ) ); ?>">ESD No. 2 Board Meetings &amp; Agendas</a></li>
+          <li><a href="<?php echo esc_url( home_url( '/purchasing/' ) ); ?>">Purchasing, RFPs &amp; Bids</a></li>
+          <li><a href="<?php echo esc_url( home_url( '/fire-safety/' ) ); ?>">Home Fire &amp; Sparkler Safety</a></li>
+        </ul>
+        <ul>
+          <li><a href="<?php echo esc_url( home_url( '/emergency-preparedness/' ) ); ?>">Emergency Preparedness</a></li>
+          <li><a href="<?php echo esc_url( home_url( '/hydrant-info/' ) ); ?>">Fire Hydrant Maintenance &amp; Info</a></li>
+          <li><a href="<?php echo esc_url( home_url( '/cpr-classes/' ) ); ?>">Learn CPR &amp; Stop the Bleed</a></li>
+          <li><a href="<?php echo esc_url( home_url( '/community-outreach/' ) ); ?>">Community Outreach &amp; Events</a></li>
+        </ul>
+        <ul>
+          <li><a href="<?php echo esc_url( home_url( '/faq/' ) ); ?>">Frequently Asked Questions (FAQ)</a></li>
+          <li><a href="<?php echo esc_url( home_url( '/calling-911/' ) ); ?>">Information About Calling 9-1-1</a></li>
+          <li><a href="<?php echo esc_url( home_url( '/share-your-story/' ) ); ?>">Because We Care: Share Your Story</a></li>
+          <li><a href="<?php echo esc_url( home_url( '/feedback/' ) ); ?>">Submit a Concern or Compliment</a></li>
+        </ul>
       </div>
     </div>
   </section>

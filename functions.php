@@ -27,3 +27,16 @@ function wpada_enqueue_assets() {
     wp_add_inline_style( 'wpada-style', $stylesheet );
 }
 add_action( 'wp_enqueue_scripts', 'wpada_enqueue_assets' );
+
+/**
+ * Read a bundled WebP for use on hosts that block direct theme file requests.
+ */
+function wpada_image_data_uri( $filename ) {
+    $path = get_theme_file_path( 'assets/images/' . $filename );
+    if ( ! is_readable( $path ) ) {
+        return '';
+    }
+
+    $image = file_get_contents( $path );
+    return false === $image ? '' : 'data:image/webp;base64,' . base64_encode( $image );
+}
