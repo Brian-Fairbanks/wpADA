@@ -81,8 +81,8 @@ $page_link = static function ( $path, $label, $class_name = '' ) use ( $page_lin
     </div>
   </section>
 
-  <section id="how-can-we-help" class="pfd-help-section" aria-labelledby="pfd-services-heading">
-    <div class="pfd-container">
+  <section id="how-can-we-help" class="pfd-container pfd-help-section" aria-labelledby="pfd-services-heading">
+    <div class="pfd-help-panel">
       <h2 id="pfd-services-heading">How can we help you?</h2>
       <div class="pfd-service-grid">
         <?php foreach ( $services as $path => list( $icon, $label, $description ) ) : ?>
