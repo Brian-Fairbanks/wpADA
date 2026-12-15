@@ -40,3 +40,15 @@ function wpada_image_data_uri( $filename ) {
     $image = file_get_contents( $path );
     return false === $image ? '' : 'data:image/webp;base64,' . base64_encode( $image );
 }
+
+/**
+ * Find the permalink for a public, unrestricted page at the specified path.
+ */
+function wpada_public_page_url( $path ) {
+    $page = get_page_by_path( $path, OBJECT, array( 'page' ) );
+    if ( ! $page || ! is_post_publicly_viewable( $page ) || '' !== $page->post_password ) {
+        return '';
+    }
+
+    return get_permalink( $page ) ?: '';
+}

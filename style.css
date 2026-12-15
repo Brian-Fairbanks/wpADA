@@ -228,7 +228,7 @@ footer.wp-block-template-part {
   overflow-wrap: anywhere;
 }
 
-.pfd-btn:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+.pfd-btn[href]:hover { text-decoration: underline; text-underline-offset: 0.15em; }
 .pfd-btn--outline { border-color: #fff; color: #fff; background: var(--pfd-navy-dark); }
 .pfd-btn--gold { background: var(--pfd-gold); color: var(--pfd-navy-dark); }
 
@@ -266,7 +266,7 @@ footer.wp-block-template-part {
   overflow-wrap: anywhere;
 }
 
-.pfd-service-card:hover h3,
+.pfd-service-card[href]:hover h3,
 .pfd-service-card:focus-visible h3 { text-decoration: underline; }
 .pfd-card-icon { margin-bottom: 0.65rem; font-size: 1.65rem; line-height: 1; }
 .pfd-card-text h3 { margin: 0 0 0.45rem; font-size: 1.05rem; line-height: 1.25; }
@@ -296,6 +296,33 @@ footer.wp-block-template-part {
 .pfd-links-columns li { padding-block: 0.25rem; }
 .pfd-links-columns a,
 .pfd-text-link { color: var(--pfd-navy); text-underline-offset: 0.15em; }
+
+.pfd-home .disabled {
+  color: #424b59;
+  text-decoration: none;
+}
+
+.pfd-home .pfd-service-card.disabled,
+.pfd-home .pfd-btn.disabled {
+  background: #e4e7ec;
+  border-color: #aeb6c2;
+}
+
+.pfd-service-card.disabled .pfd-card-icon { filter: grayscale(1); }
+
+.pfd-link-status {
+  display: inline-block;
+  margin-inline-start: 0.35rem;
+  padding-inline: 0.4rem;
+  border: 1px solid #aeb6c2;
+  border-radius: 0.25rem;
+  background: #f3f4f8;
+  color: #424b59;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.pfd-service-card .pfd-link-status { margin: 0.65rem 0 0; }
 
 .pfd-notices-section {
   background: var(--pfd-bg-light);

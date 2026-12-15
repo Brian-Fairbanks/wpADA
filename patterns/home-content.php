@@ -7,6 +7,61 @@
  */
 
 $hero = wpada_image_data_uri( 'fire-engine.webp' );
+
+$services = array(
+    'fire-stations' => array(
+        '🚒',
+        'Fire Stations',
+        'View all Travis County ESD No. 2 stations and find the station nearest your home.',
+    ),
+    'careers' => array(
+        '🪖',
+        'Careers & Recruiting',
+        'Start your firefighting or EMS career with Pflugerville Fire Department.',
+    ),
+    'contact-us' => array(
+        '📞',
+        'Contact Us',
+        'Reach administration, schedule a station tour, or submit a media inquiry.',
+    ),
+    'operations' => array(
+        '🚑',
+        'EMS & Billing',
+        'Learn about our emergency medical services or manage ambulance billing inquiries.',
+    ),
+    'public-records' => array(
+        '📋',
+        'Reports & Open Records',
+        'Request incident reports, fire investigation records, and public ESD documents.',
+    ),
+    'community-risk-reduction' => array(
+        '🔥',
+        'Permits & Fire Prevention',
+        'Apply for burn permits, commercial inspections, and residential smoke alarms.',
+    ),
+);
+
+$page_link_attributes = static function ( $url, $class_name ) {
+    if ( '' === $url ) {
+        printf( 'class="%s" role="link" aria-disabled="true"', esc_attr( trim( $class_name . ' disabled' ) ) );
+        return;
+    }
+
+    printf( 'class="%s" href="%s"', esc_attr( $class_name ), esc_url( $url ) );
+};
+
+$page_link = static function ( $path, $label, $class_name = '' ) use ( $page_link_attributes ) {
+    $url = wpada_public_page_url( $path );
+    ?>
+    <a <?php $page_link_attributes( $url, $class_name ); ?>>
+        <?php echo esc_html( $label ); ?>
+        <?php if ( '' === $url ) : ?>
+            <span class="pfd-link-status">Coming soon</span>
+        <?php endif; ?>
+    </a>
+    <?php
+};
+
 ?>
 <!-- wp:html -->
   <!-- 1. TOP SAFETY STATUS & UTILITY BAR -->
@@ -45,7 +100,7 @@ $hero = wpada_image_data_uri( 'fire-engine.webp' );
       <p class="pfd-hero-sub">Providing rapid fire suppression, advanced emergency medical care, and community risk reduction across 77 square miles.</p>
       <div class="pfd-hero-actions">
         <a href="#how-can-we-help" class="pfd-btn pfd-btn--gold">Citizen Services</a>
-        <a href="<?php echo esc_url( home_url( '/careers/' ) ); ?>" class="pfd-btn pfd-btn--outline">Join Our Department</a>
+        <?php $page_link( 'careers', 'Join Our Department', 'pfd-btn pfd-btn--outline' ); ?>
       </div>
     </div>
   </section>
@@ -54,53 +109,19 @@ $hero = wpada_image_data_uri( 'fire-engine.webp' );
     <div class="pfd-container">
       <h2 id="pfd-services-heading">How can we help you?</h2>
       <div class="pfd-service-grid">
-        <a href="<?php echo esc_url( home_url( '/fire-stations/' ) ); ?>" class="pfd-service-card">
-          <div class="pfd-card-icon" aria-hidden="true">🚒</div>
-          <div class="pfd-card-text">
-            <h3>Fire Stations</h3>
-            <p>View all Travis County ESD No. 2 stations and find the station nearest your home.</p>
-          </div>
-        </a>
-
-        <a href="<?php echo esc_url( home_url( '/careers/' ) ); ?>" class="pfd-service-card">
-          <div class="pfd-card-icon" aria-hidden="true">🪖</div>
-          <div class="pfd-card-text">
-            <h3>Careers &amp; Recruiting</h3>
-            <p>Start your firefighting or EMS career with Pflugerville Fire Department.</p>
-          </div>
-        </a>
-
-        <a href="<?php echo esc_url( home_url( '/contact-us/' ) ); ?>" class="pfd-service-card">
-          <div class="pfd-card-icon" aria-hidden="true">📞</div>
-          <div class="pfd-card-text">
-            <h3>Contact Us</h3>
-            <p>Reach administration, schedule a station tour, or submit a media inquiry.</p>
-          </div>
-        </a>
-
-        <a href="<?php echo esc_url( home_url( '/operations/' ) ); ?>" class="pfd-service-card">
-          <div class="pfd-card-icon" aria-hidden="true">🚑</div>
-          <div class="pfd-card-text">
-            <h3>EMS &amp; Billing</h3>
-            <p>Learn about our emergency medical services or manage ambulance billing inquiries.</p>
-          </div>
-        </a>
-
-        <a href="<?php echo esc_url( home_url( '/public-records/' ) ); ?>" class="pfd-service-card">
-          <div class="pfd-card-icon" aria-hidden="true">📋</div>
-          <div class="pfd-card-text">
-            <h3>Reports &amp; Open Records</h3>
-            <p>Request incident reports, fire investigation records, and public ESD documents.</p>
-          </div>
-        </a>
-
-        <a href="<?php echo esc_url( home_url( '/community-risk-reduction/' ) ); ?>" class="pfd-service-card">
-          <div class="pfd-card-icon" aria-hidden="true">🔥</div>
-          <div class="pfd-card-text">
-            <h3>Permits &amp; Fire Prevention</h3>
-            <p>Apply for burn permits, commercial inspections, and residential smoke alarms.</p>
-          </div>
-        </a>
+        <?php foreach ( $services as $path => list( $icon, $label, $description ) ) : ?>
+          <?php $url = wpada_public_page_url( $path ); ?>
+          <a <?php $page_link_attributes( $url, 'pfd-service-card' ); ?>>
+            <div class="pfd-card-icon" aria-hidden="true"><?php echo esc_html( $icon ); ?></div>
+            <div class="pfd-card-text">
+              <h3><?php echo esc_html( $label ); ?></h3>
+              <p><?php echo esc_html( $description ); ?></p>
+              <?php if ( '' === $url ) : ?>
+                <span class="pfd-link-status">Coming soon</span>
+              <?php endif; ?>
+            </div>
+          </a>
+        <?php endforeach; ?>
       </div>
     </div>
   </section>
@@ -131,22 +152,22 @@ $hero = wpada_image_data_uri( 'fire-engine.webp' );
       <h2 id="pfd-important-links-heading">Important Links</h2>
       <div class="pfd-links-columns">
         <ul>
-          <li><a href="<?php echo esc_url( home_url( '/tax-rate-notice/' ) ); ?>">2026 Tax Rate Notice</a></li>
-          <li><a href="<?php echo esc_url( home_url( '/board-meetings/' ) ); ?>">ESD No. 2 Board Meetings &amp; Agendas</a></li>
-          <li><a href="<?php echo esc_url( home_url( '/purchasing/' ) ); ?>">Purchasing, RFPs &amp; Bids</a></li>
-          <li><a href="<?php echo esc_url( home_url( '/fire-safety/' ) ); ?>">Home Fire &amp; Sparkler Safety</a></li>
+          <li><?php $page_link( 'tax-rate-notice', '2026 Tax Rate Notice' ); ?></li>
+          <li><?php $page_link( 'board-meetings', 'ESD No. 2 Board Meetings & Agendas' ); ?></li>
+          <li><?php $page_link( 'purchasing', 'Purchasing, RFPs & Bids' ); ?></li>
+          <li><?php $page_link( 'fire-safety', 'Home Fire & Sparkler Safety' ); ?></li>
         </ul>
         <ul>
-          <li><a href="<?php echo esc_url( home_url( '/emergency-preparedness/' ) ); ?>">Emergency Preparedness</a></li>
-          <li><a href="<?php echo esc_url( home_url( '/hydrant-info/' ) ); ?>">Fire Hydrant Maintenance &amp; Info</a></li>
-          <li><a href="<?php echo esc_url( home_url( '/cpr-classes/' ) ); ?>">Learn CPR &amp; Stop the Bleed</a></li>
-          <li><a href="<?php echo esc_url( home_url( '/community-outreach/' ) ); ?>">Community Outreach &amp; Events</a></li>
+          <li><?php $page_link( 'emergency-preparedness', 'Emergency Preparedness' ); ?></li>
+          <li><?php $page_link( 'hydrant-info', 'Fire Hydrant Maintenance & Info' ); ?></li>
+          <li><?php $page_link( 'cpr-classes', 'Learn CPR & Stop the Bleed' ); ?></li>
+          <li><?php $page_link( 'community-outreach', 'Community Outreach & Events' ); ?></li>
         </ul>
         <ul>
-          <li><a href="<?php echo esc_url( home_url( '/faq/' ) ); ?>">Frequently Asked Questions (FAQ)</a></li>
-          <li><a href="<?php echo esc_url( home_url( '/calling-911/' ) ); ?>">Information About Calling 9-1-1</a></li>
-          <li><a href="<?php echo esc_url( home_url( '/share-your-story/' ) ); ?>">Because We Care: Share Your Story</a></li>
-          <li><a href="<?php echo esc_url( home_url( '/feedback/' ) ); ?>">Submit a Concern or Compliment</a></li>
+          <li><?php $page_link( 'faq', 'Frequently Asked Questions (FAQ)' ); ?></li>
+          <li><?php $page_link( 'calling-911', 'Information About Calling 9-1-1' ); ?></li>
+          <li><?php $page_link( 'share-your-story', 'Because We Care: Share Your Story' ); ?></li>
+          <li><?php $page_link( 'feedback', 'Submit a Concern or Compliment' ); ?></li>
         </ul>
       </div>
     </div>
@@ -161,13 +182,13 @@ $hero = wpada_image_data_uri( 'fire-engine.webp' );
         <p>
           TRAVIS COUNTY ESD NO. 2 ADOPTED A TAX RATE THAT WILL RAISE MORE TAXES FOR MAINTENANCE AND OPERATIONS THAN LAST YEAR'S TAX RATE. THE TAX RATE WILL EFFECTIVELY BE RAISED BY 3.48 PERCENT AND WILL RAISE TAXES FOR MAINTENANCE AND OPERATIONS ON A $100,000 HOME BY APPROXIMATELY $2.94.
         </p>
-        <a href="<?php echo esc_url( home_url( '/tax-rate-notice/' ) ); ?>" class="pfd-text-link">View Full Financial &amp; Tax Transparency Documents →</a>
+        <?php $page_link( 'tax-rate-notice', 'View Full Financial & Tax Transparency Documents →', 'pfd-text-link' ); ?>
       </div>
 
       <div class="pfd-story-box">
         <h2>Because We Care, Share Your Story</h2>
         <p>Did our firefighters or paramedics help you or a loved one? Let our crews know how they made a difference.</p>
-        <a href="<?php echo esc_url( home_url( '/share-your-story/' ) ); ?>" class="pfd-btn pfd-btn--gold">Read &amp; Share Stories</a>
+        <?php $page_link( 'share-your-story', 'Read & Share Stories', 'pfd-btn pfd-btn--gold' ); ?>
       </div>
     </div>
   </section>
