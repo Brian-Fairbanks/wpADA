@@ -3,7 +3,7 @@ Theme Name: wpADA
 Theme URI: https://www.pflugervillefire.org
 Author: Pflugerville Fire Department / Travis County ESD No. 2
 Description: Accessible custom WordPress theme for Pflugerville Fire Department.
-Version: 0.2.0
+Version: 0.2.2
 Requires at least: 6.6
 Text Domain: wpada
 */
@@ -54,8 +54,8 @@ body {
 }
 
 .pfd-site-header {
-  gap: 1rem 2rem;
-  padding-block: 1rem;
+  gap: 1rem 1.75rem;
+  padding-block: 1.25rem;
 }
 
 .pfd-brand-link {
@@ -72,13 +72,12 @@ body {
 .pfd-brand-link img { width: clamp(3rem, 5vw, 4.5rem); height: auto; flex: none; }
 .pfd-brand-link strong { display: block; font-size: clamp(1.15rem, 2vw, 1.65rem); }
 .pfd-brand-link span span { display: block; font-size: 0.9rem; }
-.pfd-site-header .pfd-emergency { margin: 0; font-weight: 650; }
+.pfd-site-header .pfd-emergency { margin: 0.35rem 0 0; font-size: 0.85rem; font-weight: 650; }
 .pfd-emergency a { color: var(--pfd-crimson); }
 
 .pfd-nav-band {
-  background: var(--pfd-navy);
+  background: #27136b;
   color: #fff;
-  border-bottom: 4px solid var(--pfd-gold);
 }
 
 .pfd-nav-band .wp-block-navigation { min-height: 3.25rem; overflow-wrap: anywhere; }
@@ -86,6 +85,14 @@ body {
 .pfd-nav-band .wp-block-navigation__responsive-container-open {
   color: inherit;
   padding-block: 0.65rem;
+}
+
+.pfd-nav-band .wp-block-navigation__responsive-container-open,
+.pfd-nav-band .wp-block-navigation__responsive-container-close {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  justify-content: center;
+  align-items: center;
 }
 
 .pfd-nav-band .wp-block-navigation-item__content:hover,
@@ -113,46 +120,54 @@ footer.wp-block-template-part {
 
 .pfd-site-footer p { margin: 0; }
 
-.pfd-status-bar {
-  background: var(--pfd-bg-light);
-  padding-block: 0.75rem;
-}
-
-.pfd-status-inner,
-.pfd-badges,
-.pfd-search-controls {
+.pfd-header-utilities,
+.pfd-badges {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
 }
 
-.pfd-status-inner { justify-content: space-between; gap: 0.75rem 1.5rem; }
+.pfd-header-utilities { align-items: center; gap: 1rem 1.5rem; min-width: 0; max-width: 100%; }
+.pfd-header-search { min-width: 0; max-width: 100%; }
+.pfd-badges { gap: 0.5rem; }
 
 .pfd-badge {
-  padding: 0.4rem 0.8rem;
-  border-radius: 0.2rem;
+  display: block;
+  min-inline-size: 7.75rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.4rem;
   color: #fff;
-  font-size: 0.8rem;
+  line-height: 1.25;
+  text-decoration: none;
 }
 
-.pfd-badge--danger { background: #1d637c; }
-.pfd-badge--burn { background: #1b6534; }
-.pfd-badge-label { display: block; font-size: 0.7rem; font-weight: 650; }
+.pfd-badge--low { background: #1d637c; }
+.pfd-badge--moderate { background: #36489e; }
+.pfd-badge--high { background: #f4d64e; color: #231a03; }
+.pfd-badge--very-high { background: #963700; }
+.pfd-badge--extreme,
+.pfd-badge--on { background: #861923; }
+.pfd-badge--off { background: #1b6534; }
+.pfd-badge--unavailable { background: #424b59; }
+.pfd-badge-label { display: block; font-size: 0.75rem; font-weight: 650; text-transform: uppercase; }
+.pfd-badge-val { display: block; font-size: 1.1rem; text-transform: uppercase; }
+.pfd-badge-note { display: block; font-size: 0.75rem; }
+.pfd-badge[href] .pfd-badge-label,
+.pfd-weather-link { text-decoration: underline; text-underline-offset: 0.2em; }
+.pfd-weather-link { color: var(--pfd-navy); font-weight: 650; }
+.pfd-weather-link.disabled { color: #424b59; text-decoration: none; }
 
-.pfd-search { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 0.75rem; max-width: 100%; }
-.pfd-search-controls { max-width: 100%; }
-.pfd-search label { display: block; font-weight: 650; font-size: 0.85rem; }
+.pfd-search-controls { display: flex; gap: 0.4rem; }
+.pfd-search label { display: block; margin-block-end: 0.25rem; font-weight: 650; font-size: 0.85rem; }
 .pfd-search input,
 .pfd-search button {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: 0.35rem 0.75rem;
   border: 1px solid #64748b;
   border-radius: 0.25rem;
   font: inherit;
 }
 
-.pfd-search input { min-width: 0; max-width: 100%; }
+.pfd-search input { flex: 1; min-width: 0; width: 11rem; }
 .pfd-search button { background: var(--pfd-navy); color: #fff; cursor: pointer; }
 
 .pfd-hero {
@@ -278,7 +293,10 @@ footer.wp-block-template-part {
   padding-block: 1.5rem;
 }
 
-.pfd-stats-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.pfd-stats-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  margin-block: 0;
+}
 
 .pfd-stat-card {
   padding: 0.5rem 1rem;
@@ -287,7 +305,7 @@ footer.wp-block-template-part {
 }
 
 .pfd-stat-label { display: block; font-size: 0.9rem; }
-.pfd-stat-number { font-size: clamp(1.6rem, 3vw, 2.5rem); font-weight: 800; line-height: 1.2; }
+.pfd-stat-number { margin: 0; font-size: clamp(1.6rem, 3vw, 2.5rem); font-weight: 800; line-height: 1.2; }
 
 .pfd-important-links { padding-block: clamp(2rem, 6vw, 4.5rem); }
 .pfd-important-links h2 { color: var(--pfd-navy-dark); }

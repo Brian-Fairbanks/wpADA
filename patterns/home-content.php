@@ -64,30 +64,6 @@ $page_link = static function ( $path, $label, $class_name = '' ) use ( $page_lin
 
 ?>
 <!-- wp:html -->
-  <!-- 1. TOP SAFETY STATUS & UTILITY BAR -->
-  <div class="pfd-status-bar">
-    <div class="pfd-container pfd-status-inner">
-      <div class="pfd-badges" role="region" aria-label="Fire danger and burn ban status">
-        <div class="pfd-badge pfd-badge--danger">
-          <span class="pfd-badge-label">FIRE DANGER</span>
-          <strong class="pfd-badge-val">LOW</strong>
-        </div>
-        <div class="pfd-badge pfd-badge--burn">
-          <span class="pfd-badge-label">BURN BAN</span>
-          <strong class="pfd-badge-val">OFF (PERMIT REQ.)</strong>
-        </div>
-      </div>
-      <form role="search" method="get" class="pfd-search" action="<?php echo esc_url( home_url( '/' ) ); ?>">
-        <label for="pfd-search-input">Search Pflugerville Fire</label>
-        <div class="pfd-search-controls">
-          <input id="pfd-search-input" type="search" name="s" />
-          <button type="submit">Search</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 2. DEPARTMENT HERO -->
   <section class="pfd-hero" aria-labelledby="pfd-hero-heading">
     <?php if ( '' !== $hero ) : ?>
     <div class="pfd-hero-photo">
@@ -126,26 +102,7 @@ $page_link = static function ( $path, $label, $class_name = '' ) use ( $page_lin
     </div>
   </section>
 
-  <section class="pfd-stats-strip" aria-label="Department Key Statistics">
-    <div class="pfd-container pfd-stats-grid">
-      <div class="pfd-stat-card">
-        <span class="pfd-stat-label">Calls for Service Answered in 2025</span>
-        <strong class="pfd-stat-number">14,389</strong>
-      </div>
-      <div class="pfd-stat-card">
-        <span class="pfd-stat-label">Years Serving Our Community</span>
-        <strong class="pfd-stat-number">70</strong>
-      </div>
-      <div class="pfd-stat-card">
-        <span class="pfd-stat-label">ISO Public Protection Class</span>
-        <strong class="pfd-stat-number">1</strong>
-      </div>
-      <div class="pfd-stat-card">
-        <span class="pfd-stat-label">Service Area Size</span>
-        <strong class="pfd-stat-number">77 mi²</strong>
-      </div>
-    </div>
-  </section>
+  <?php get_template_part( 'parts/AuthorityBanner' ); ?>
 
   <section class="pfd-important-links" aria-labelledby="pfd-important-links-heading">
     <div class="pfd-container">

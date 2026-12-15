@@ -52,3 +52,33 @@ function wpada_public_page_url( $path ) {
 
     return get_permalink( $page ) ?: '';
 }
+
+/**
+ * Let the core skip link move focus to the main landmark.
+ */
+function wpada_focusable_main( $content, $block ) {
+    $attributes = $block['attrs'] ?? array();
+    if ( 'main' !== ( $attributes['tagName'] ?? '' ) || 'primary' !== ( $attributes['anchor'] ?? '' ) ) {
+        return $content;
+    }
+
+    $html = new WP_HTML_Tag_Processor( $content );
+    if ( $html->next_tag( 'MAIN' ) ) {
+        $html->set_attribute( 'tabindex', '-1' );
+    }
+
+    return $html->get_updated_html();
+}
+add_filter( 'render_block_core/group', 'wpada_focusable_main', 10, 2 );
+
+/**
+ * Give the Navigation block list items when core wraps its Page List in a second list.
+ */
+function wpada_navigation_page_items( $content, $block, $instance ) {
+    if ( ! array_key_exists( 'showSubmenuIcon', $instance->context ) ) {
+        return $content;
+    }
+
+    return preg_replace( '/\A\s*<ul\b[^>]*>(.*)<\/ul>\s*\z/s', '$1', $content ) ?? $content;
+}
+add_filter( 'render_block_core/page-list', 'wpada_navigation_page_items', 10, 3 );
