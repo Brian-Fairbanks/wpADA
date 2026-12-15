@@ -3,7 +3,7 @@ Theme Name: wpADA
 Theme URI: https://www.pflugervillefire.org
 Author: Pflugerville Fire Department / Travis County ESD No. 2
 Description: Accessible custom WordPress theme for Pflugerville Fire Department.
-Version: 0.2.2
+Version: 0.2.3
 Requires at least: 6.6
 Text Domain: wpada
 */
@@ -18,6 +18,7 @@ Text Domain: wpada
   --pfd-text: #1c1f24;
   --pfd-border: #d8dee6;
   --pfd-gutter: clamp(1rem, 4vw, 4rem);
+  --pfd-nav-brand-size: clamp(10rem, 15vw, 15rem);
 }
 
 * { box-sizing: border-box; }
@@ -59,25 +60,53 @@ body {
 }
 
 .pfd-brand-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: var(--pfd-navy-dark);
+  display: block;
+  min-width: 0;
+  color: #fff;
   text-decoration: none;
-  line-height: 1.35;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
-.pfd-brand-link:hover strong { text-decoration: underline; }
-.pfd-brand-link img { width: clamp(3rem, 5vw, 4.5rem); height: auto; flex: none; }
-.pfd-brand-link strong { display: block; font-size: clamp(1.15rem, 2vw, 1.65rem); }
-.pfd-brand-link span span { display: block; font-size: 0.9rem; }
+.pfd-brand-link:hover { text-decoration: underline; }
+.pfd-brand-link img { display: block; width: 7rem; max-width: 100%; height: auto; }
+.pfd-brand-link span { display: block; padding: 0.5rem; background: #27136b; }
 .pfd-site-header .pfd-emergency { margin: 0.35rem 0 0; font-size: 0.85rem; font-weight: 650; }
 .pfd-emergency a { color: var(--pfd-crimson); }
 
 .pfd-nav-band {
   background: #27136b;
   color: #fff;
+}
+
+.pfd-nav-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pfd-nav-inner > .wp-block-navigation { margin-block-start: 0; }
+
+@media (min-width: 64rem) {
+  .pfd-site-header,
+  .pfd-nav-inner {
+    padding-inline-start: calc(var(--pfd-gutter) + var(--pfd-nav-brand-size) + 1rem);
+  }
+
+  .pfd-nav-inner { justify-content: flex-start; }
+
+  .pfd-nav-inner > .pfd-brand-link {
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: var(--pfd-gutter);
+    inset-block-start: 50%;
+    width: var(--pfd-nav-brand-size);
+    transform: translateY(-50%);
+  }
+
+  .pfd-brand-link img { width: 100%; }
 }
 
 .pfd-nav-band .wp-block-navigation { min-height: 3.25rem; overflow-wrap: anywhere; }

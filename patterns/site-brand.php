@@ -5,16 +5,14 @@
  * Inserter: no
  */
 
-$crest = wpada_image_data_uri( 'department-crest.webp' );
+$logo = wpada_image_data_uri( 'department-and-iso.webp' );
 ?>
 <!-- wp:html -->
 <a class="pfd-brand-link" href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">
-    <?php if ( '' !== $crest ) : ?>
-        <img src="<?php echo esc_attr( $crest ); ?>" width="72" height="72" alt="">
+    <?php if ( '' !== $logo ) : ?>
+        <img src="<?php echo esc_attr( $logo ); ?>" width="252" height="140" alt="Pflugerville Fire Department home, Travis County ESD No. 2, ISO Class 1">
+    <?php else : ?>
+        <span>Pflugerville Fire Department home</span>
     <?php endif; ?>
-    <span>
-        <strong>Pflugerville Fire Department</strong>
-        <span>Travis County ESD No. 2</span>
-    </span>
 </a>
 <!-- /wp:html -->

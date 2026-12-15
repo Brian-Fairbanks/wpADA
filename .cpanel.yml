@@ -6,5 +6,5 @@ deployment:
       if [ ! . -ef "$THEME_DIR" ]; then
       /bin/mkdir -p "$THEME_DIR/assets/images" &&
       /bin/cp -R functions.php style.css theme.json parts patterns templates "$THEME_DIR/" &&
-      /bin/cp assets/images/department-crest.webp assets/images/fire-engine.webp "$THEME_DIR/assets/images/";
+      /bin/cp assets/images/department-and-iso.webp assets/images/fire-engine.webp "$THEME_DIR/assets/images/";
       fi
