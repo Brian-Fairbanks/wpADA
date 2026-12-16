@@ -81,23 +81,25 @@ $page_link = static function ( $path, $label, $class_name = '' ) use ( $page_lin
     </div>
   </section>
 
-  <section id="how-can-we-help" class="pfd-container pfd-help-section" aria-labelledby="pfd-services-heading">
-    <div class="pfd-help-panel">
-      <h2 id="pfd-services-heading">How can we help you?</h2>
-      <div class="pfd-service-grid">
-        <?php foreach ( $services as $path => list( $icon, $label, $description ) ) : ?>
-          <?php $url = wpada_public_page_url( $path ); ?>
-          <a <?php $page_link_attributes( $url, 'pfd-service-card' ); ?>>
-            <div class="pfd-card-icon" aria-hidden="true"><?php echo esc_html( $icon ); ?></div>
-            <div class="pfd-card-text">
-              <h3><?php echo esc_html( $label ); ?></h3>
-              <p><?php echo esc_html( $description ); ?></p>
-              <?php if ( '' === $url ) : ?>
-                <span class="pfd-link-status">Coming soon</span>
-              <?php endif; ?>
-            </div>
-          </a>
-        <?php endforeach; ?>
+  <section id="how-can-we-help" class="pfd-help-section" aria-labelledby="pfd-services-heading">
+    <div class="pfd-container">
+      <div class="pfd-help-panel">
+        <h2 id="pfd-services-heading">How can we help you?</h2>
+        <div class="pfd-service-grid">
+          <?php foreach ( $services as $path => list( $icon, $label, $description ) ) : ?>
+            <?php $url = wpada_public_page_url( $path ); ?>
+            <a <?php $page_link_attributes( $url, 'pfd-service-card' ); ?>>
+              <div class="pfd-card-icon" aria-hidden="true"><?php echo esc_html( $icon ); ?></div>
+              <div class="pfd-card-text">
+                <h3><?php echo esc_html( $label ); ?></h3>
+                <p><?php echo esc_html( $description ); ?></p>
+                <?php if ( '' === $url ) : ?>
+                  <span class="pfd-link-status">Coming soon</span>
+                <?php endif; ?>
+              </div>
+            </a>
+          <?php endforeach; ?>
+        </div>
       </div>
     </div>
   </section>
