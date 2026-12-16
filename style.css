@@ -3,7 +3,7 @@ Theme Name: wpADA
 Theme URI: https://www.pflugervillefire.org
 Author: Pflugerville Fire Department / Travis County ESD No. 2
 Description: Accessible custom WordPress theme for Pflugerville Fire Department.
-Version: 0.2.10
+Version: 0.2.11
 Requires at least: 6.6
 Text Domain: wpada
 */
@@ -318,8 +318,8 @@ footer.wp-block-template-part {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to bottom, transparent 48%, color-mix(in srgb, var(--pfd-navy) 72%, transparent) 83%, var(--pfd-navy) 100%),
-    linear-gradient(to right, var(--pfd-navy-dark) 0%, color-mix(in srgb, var(--pfd-navy-dark) 88%, transparent) 52%, transparent 100%);
+    linear-gradient(to bottom, transparent 68%, color-mix(in srgb, var(--pfd-navy) 55%, transparent) 90%, var(--pfd-navy) 100%),
+    linear-gradient(to right, var(--pfd-navy-dark) 0%, color-mix(in srgb, var(--pfd-navy-dark) 86%, transparent) 44%, color-mix(in srgb, var(--pfd-navy-dark) 20%, transparent) 64%, transparent 82%);
 }
 
 .pfd-home {
@@ -546,7 +546,7 @@ footer.wp-block-template-part {
   .pfd-hero { min-height: 0; background: var(--pfd-navy-dark); }
   .pfd-hero-photo { position: relative; z-index: auto; aspect-ratio: 16 / 8; }
   .pfd-hero-photo::after {
-    background: linear-gradient(to bottom, transparent 45%, color-mix(in srgb, var(--pfd-navy-dark) 55%, transparent) 78%, var(--pfd-navy-dark) 100%);
+    background: linear-gradient(to bottom, transparent 62%, color-mix(in srgb, var(--pfd-navy-dark) 48%, transparent) 86%, var(--pfd-navy-dark) 100%);
   }
   .pfd-hero-content { background: linear-gradient(var(--pfd-navy-dark) 12%, var(--pfd-navy)); }
   .pfd-hero h1 { max-width: 16ch; }
