@@ -3,7 +3,7 @@ Theme Name: wpADA
 Theme URI: https://www.pflugervillefire.org
 Author: Pflugerville Fire Department / Travis County ESD No. 2
 Description: Accessible custom WordPress theme for Pflugerville Fire Department.
-Version: 0.2.7
+Version: 0.2.9
 Requires at least: 6.6
 Text Domain: wpada
 */
@@ -142,15 +142,21 @@ footer.wp-block-template-part {
 }
 
 .pfd-footer-ribbon {
-  background: linear-gradient(to bottom, #782a2b 0 46%, #251075 46% 54%, #782a2b 54% 100%);
+  --pfd-badge-size: 6.25rem;
+  --pfd-badge-gap: 0.75rem;
+  --pfd-ribbon-padding: 1rem;
+  --pfd-ribbon-stripe-start: calc((var(--pfd-badge-size) - var(--pfd-badge-gap)) / 2);
+  --pfd-ribbon-stripe-end: calc(var(--pfd-ribbon-stripe-start) + var(--pfd-badge-gap));
+  background: repeating-linear-gradient(
+    to bottom,
+    #782a2b 0 var(--pfd-ribbon-stripe-start),
+    #251075 var(--pfd-ribbon-stripe-start) var(--pfd-ribbon-stripe-end),
+    #782a2b var(--pfd-ribbon-stripe-end) calc(var(--pfd-badge-size) + var(--pfd-badge-gap))
+  ) 0 var(--pfd-ribbon-padding) no-repeat #782a2b;
   color: #fff;
 }
 
-.pfd-footer-ribbon .pfd-container {
-  overflow-x: auto;
-  padding-block: 1rem;
-  scrollbar-color: #fff #60121c;
-}
+.pfd-footer-ribbon .pfd-container { padding-block: var(--pfd-ribbon-padding); }
 
 .pfd-footer-badges {
   margin: 0;
@@ -160,11 +166,10 @@ footer.wp-block-template-part {
 
 .pfd-footer-ribbon .pfd-footer-badges {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  inline-size: max-content;
-  min-inline-size: 100%;
+  gap: var(--pfd-badge-gap);
 }
 
 .pfd-footer-badge {
@@ -175,10 +180,10 @@ footer.wp-block-template-part {
 }
 
 .pfd-footer-badge img { display: block; margin-inline: auto; }
-.pfd-footer-ribbon .pfd-footer-badge { inline-size: 6.25rem; }
+.pfd-footer-ribbon .pfd-footer-badges > li { inline-size: min(100%, var(--pfd-badge-size)); }
 .pfd-footer-ribbon .pfd-footer-badge img {
   inline-size: 100%;
-  block-size: 6.25rem;
+  block-size: var(--pfd-badge-size);
   object-fit: contain;
   filter: drop-shadow(0 0.2rem 0.25rem rgb(0 0 0 / 45%));
 }
@@ -291,7 +296,7 @@ footer.wp-block-template-part {
   align-items: center;
   min-height: clamp(26rem, 34vw, 37rem);
   color: #fff;
-  background: var(--pfd-navy-dark);
+  background: linear-gradient(var(--pfd-navy-dark), var(--pfd-navy));
 }
 
 .pfd-hero-photo {
@@ -312,7 +317,9 @@ footer.wp-block-template-part {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #101231 0%, rgb(16 18 49 / 94%) 38%, rgb(16 18 49 / 25%) 78%, rgb(16 18 49 / 12%) 100%);
+  background:
+    linear-gradient(to bottom, transparent 48%, color-mix(in srgb, var(--pfd-navy) 72%, transparent) 83%, var(--pfd-navy) 100%),
+    linear-gradient(to right, var(--pfd-navy-dark) 0%, color-mix(in srgb, var(--pfd-navy-dark) 88%, transparent) 52%, transparent 100%);
 }
 
 .pfd-home {
@@ -527,9 +534,12 @@ footer.wp-block-template-part {
 .pfd-story-box { background: var(--pfd-navy); color: #fff; }
 
 @media (max-width: 52rem) {
-  .pfd-hero { min-height: 0; }
+  .pfd-hero { min-height: 0; background: var(--pfd-navy-dark); }
   .pfd-hero-photo { position: relative; z-index: auto; aspect-ratio: 16 / 8; }
-  .pfd-hero-photo::after { content: none; }
+  .pfd-hero-photo::after {
+    background: linear-gradient(to bottom, transparent 45%, color-mix(in srgb, var(--pfd-navy-dark) 55%, transparent) 78%, var(--pfd-navy-dark) 100%);
+  }
+  .pfd-hero-content { background: linear-gradient(var(--pfd-navy-dark) 12%, var(--pfd-navy)); }
   .pfd-hero h1 { max-width: 16ch; }
   .pfd-hero-sub { max-width: 52ch; }
 }

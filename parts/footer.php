@@ -42,7 +42,7 @@ $footer_menu = wp_nav_menu( array(
 <?php foreach ( $badge_groups as $heading => $badges ) : ?>
   <?php $is_ribbon = 'Awards and credentials' === $heading; ?>
   <div class="<?php echo $is_ribbon ? 'pfd-footer-ribbon' : 'pfd-footer-transparency'; ?>">
-    <div class="pfd-container" role="region" aria-label="<?php echo esc_attr( $heading ); ?>"<?php if ( $is_ribbon ) : ?> tabindex="0"<?php endif; ?>>
+    <div class="pfd-container" role="region" aria-label="<?php echo esc_attr( $heading ); ?>">
       <ul class="pfd-footer-badges" role="list">
         <?php foreach ( $badges as list( $file, $label, $url ) ) : ?>
           <?php $image = wpada_image_data_uri( 'footer-badges/' . $file . '.webp' ); ?>
