@@ -3,7 +3,7 @@ Theme Name: wpADA
 Theme URI: https://www.pflugervillefire.org
 Author: Pflugerville Fire Department / Travis County ESD No. 2
 Description: Accessible custom WordPress theme for Pflugerville Fire Department.
-Version: 0.2.11
+Version: 0.2.12
 Requires at least: 6.6
 Text Domain: wpada
 */
@@ -207,7 +207,36 @@ footer.wp-block-template-part {
   block-size: 250px;
   inline-size: auto;
   max-inline-size: 100%;
+  aspect-ratio: 300 / 316;
   object-fit: contain;
+}
+
+@media (max-width: 44rem) {
+  .pfd-footer-ribbon {
+    --pfd-badge-size: clamp(2.75rem, 14vw, 4.5rem);
+    --pfd-badge-gap: 0.5rem;
+    --pfd-ribbon-padding: 0.75rem;
+  }
+
+  .pfd-footer-ribbon .pfd-footer-badges {
+    max-inline-size: calc(5 * var(--pfd-badge-size) + 4 * var(--pfd-badge-gap));
+    margin-inline: auto;
+  }
+
+  .pfd-footer-transparency { padding-block: 1.25rem; }
+
+  .pfd-footer-transparency .pfd-footer-badges {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.5rem, 2vw, 1rem);
+    max-inline-size: 28rem;
+    margin-inline: auto;
+  }
+
+  .pfd-footer-transparency .pfd-footer-badge img {
+    inline-size: min(100%, 8.75rem);
+    block-size: auto;
+  }
 }
 
 .pfd-site-footer h2 {
