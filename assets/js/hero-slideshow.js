@@ -13,6 +13,7 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
     let retiring;
     let slideTimer;
     let loadTimer;
+    let stallTimer;
     let advanceRequested = false;
 
     function shuffleSlides() {
@@ -58,6 +59,7 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
         advanceRequested = false;
         clearTimeout(slideTimer);
         clearTimeout(loadTimer);
+        clearTimeout(stallTimer);
         remove(pending);
         remove(retiring);
         pending = null;
@@ -83,6 +85,10 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
         else loadSlide(nextIndex());
     }
 
+    function preloadNext() {
+        if (!pending) loadSlide(nextIndex());
+    }
+
     function skip(index) {
         failures.add(index);
         if (failures.size >= slides.length) {
@@ -100,11 +106,7 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
         if (!Number.isFinite(end)) return;
 
         const untilFade = end - Math.min(0.5, end / 2) - media.currentTime;
-        if (untilFade <= 0) {
-            advance();
-        } else if (untilFade <= 2 && !pending) {
-            loadSlide(nextIndex());
-        }
+        if (untilFade <= 0) advance();
     }
 
     function watchVideo(item) {
@@ -125,6 +127,7 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
         if (!item.video) {
             failures.clear();
             slideTimer = setTimeout(advance, slides[item.index].duration * 1000);
+            preloadNext();
             return;
         }
 
@@ -133,6 +136,7 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
             failures.clear();
             stopWatching(item);
             watchVideo(item);
+            if (active === item && !advanceRequested) preloadNext();
         }).catch(() => {
             if (playing && active === item) {
                 advanceRequested = true;
@@ -145,6 +149,7 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
         if (!advanceRequested || !pending?.ready) return;
 
         clearTimeout(slideTimer);
+        clearTimeout(stallTimer);
         const previous = active;
         stopWatching(previous);
         remove(retiring);
@@ -218,6 +223,16 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
             if (!media.requestVideoFrameCallback) {
                 media.addEventListener('timeupdate', () => checkVideo(item));
             }
+            media.addEventListener('waiting', () => {
+                if (!playing || active !== item) return;
+                clearTimeout(stallTimer);
+                stallTimer = setTimeout(() => {
+                    if (playing && active === item) advance();
+                }, 2000);
+            });
+            media.addEventListener('playing', () => {
+                if (active === item) clearTimeout(stallTimer);
+            });
             media.addEventListener('ended', () => {
                 if (playing && active === item) advance();
             });
@@ -227,7 +242,7 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
         }
 
         media.addEventListener('error', failed, { once: true });
-        media.addEventListener(video ? 'loadeddata' : 'load', ready, { once: true });
+        media.addEventListener(video ? 'canplay' : 'load', ready, { once: true });
         layer.append(media);
         photo.append(layer);
         loadTimer = setTimeout(failed, 12000);
