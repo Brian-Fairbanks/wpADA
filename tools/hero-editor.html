@@ -1,0 +1,360 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero photo editor</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: clamp(1rem, 3vw, 2.5rem); background: #f3f4f8; color: #101231; font: 1rem/1.45 system-ui, sans-serif; }
+  main { max-width: 90rem; margin: auto; }
+  h1, h2, p { margin: 0; }
+  h1 { margin-bottom: 1rem; }
+  h2 { font-size: 1.125rem; }
+  input, button, select { font: inherit; color: inherit; }
+  button, select, input[type=number] { min-height: 2.5rem; border: 1px solid #65718a; border-radius: .35rem; background: white; padding: .35rem .55rem; }
+  select { max-width: min(100%, 27rem); }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .5; }
+  [aria-pressed=true], #save { background: #1e1b55; color: white; }
+  :focus-visible { outline: 2px solid #2416a4; outline-offset: 2px; }
+  .row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  .layout:not([hidden]) { display: grid; grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr); align-items: start; gap: 1rem; margin-block: 1rem; }
+  .card { min-width: 0; padding: 1rem; border: 1px solid #d8dee6; border-radius: .6rem; background: white; display: grid; gap: .75rem; }
+  label { display: inline-flex; gap: .35rem; align-items: center; }
+  input[type=number] { width: 5rem; }
+  #preview-box { position: relative; overflow: hidden; background: #101231; border-radius: .35rem; }
+  #preview { position: absolute; inset: 0 auto auto 0; display: block; border: 0; transform-origin: top left; }
+  #source { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; touch-action: none; cursor: crosshair; }
+  #source img { display: block; max-width: 100%; max-height: 19rem; }
+  .marker { position: absolute; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; transform: translate(-50%, -50%); border: 2px solid white; border-radius: 50%; background: #101231; color: white; font-weight: 700; pointer-events: none; }
+  .marker.selected { background: #f7d84d; border-color: #101231; color: #101231; z-index: 1; }
+  .marker[hidden] { display: none; }
+  #status { min-height: 1.5em; }
+  @media (max-width: 54rem) { .layout:not([hidden]) { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hero photo editor</h1>
+  <div class="row">
+    <button id="previous" type="button" disabled>Previous</button>
+    <label>Photo <select id="photo" disabled></select></label>
+    <button id="next" type="button" disabled>Next</button>
+    <span id="position"></span>
+  </div>
+  <div class="layout" id="workspace" hidden>
+    <section class="card" aria-labelledby="preview-heading">
+      <h2 id="preview-heading">Hero preview</h2>
+      <div class="row">
+        <button id="desktop" type="button" aria-pressed="true">Desktop</button>
+        <button id="mobile" type="button" aria-pressed="false">Mobile</button>
+        <button id="play" type="button">Play motion</button>
+      </div>
+      <div id="preview-box"><iframe id="preview" title="Homepage hero preview"></iframe></div>
+    </section>
+    <section class="card" aria-labelledby="framing-heading">
+      <h2 id="framing-heading">Photo framing</h2>
+      <div class="row">
+        <label>Motion
+          <select id="motion">
+            <option value="none">Still</option>
+            <option value="zoom-in">Zoom in</option>
+            <option value="zoom-out">Zoom out</option>
+            <option value="pan">Pan</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <label>Seconds <input id="duration" type="number" min="1" max="60" step="any" value="7"></label>
+      </div>
+      <label><input id="mobile-override" type="checkbox"> Use separate mobile framing</label>
+      <div class="row">
+        <button id="start" type="button" aria-pressed="true">Start</button>
+        <button id="end" type="button" aria-pressed="false">End</button>
+      </div>
+      <p>Click or drag on the photo to place the selected focal point, or enter its position below.</p>
+      <div id="source">
+        <img id="source-photo" alt="Source photo for selecting focal points" draggable="false">
+        <span class="marker" id="start-marker" aria-hidden="true">S</span>
+        <span class="marker" id="end-marker" aria-hidden="true">E</span>
+      </div>
+      <div class="row">
+        <label>X % <input id="x" type="number" min="0" max="100" step="any"></label>
+        <label>Y % <input id="y" type="number" min="0" max="100" step="any"></label>
+        <label>Zoom <input id="zoom" type="number" min="1" max="2" step="any"></label>
+      </div>
+      <div><button id="save" type="button">Save to slides.json</button></div>
+    </section>
+  </div>
+  <p id="status" role="status"></p>
+</main>
+<script src="/hero-framing.js"></script>
+<script>
+const get = (id) => document.getElementById(id);
+const preview = get('preview');
+const source = get('source');
+const status = get('status');
+const select = get('photo');
+const fields = ['x', 'y', 'zoom'];
+let photos = [];
+let settings = {};
+let index = 0;
+let endpoint = 'start';
+let mobile = false;
+let dirty = false;
+let saving = false;
+let draft;
+let previewImage;
+let previewLayer;
+
+preview.srcdoc = `<!doctype html><html lang="en"><meta charset="utf-8">
+<link rel="stylesheet" href="/style.css">
+<style>body{font:1rem/1.6 system-ui,sans-serif}html{overflow:hidden}</style>
+<main class="pfd-home"><section class="pfd-hero" data-hero-slides>
+<div class="pfd-hero-photo"><div class="pfd-hero-slide is-visible has-framing"><img alt=""></div></div>
+<div class="pfd-container pfd-hero-content">
+<p class="pfd-eyebrow">Pflugerville Fire Department</p>
+<h1><span>Always Training.</span> <span>Always Ready.</span></h1>
+<p class="pfd-hero-sub">Providing rapid fire suppression, advanced emergency medical care, and community risk reduction across 77 square miles.</p>
+<div class="pfd-hero-actions"><span class="pfd-btn pfd-btn--gold">Citizen Services</span>
+<span class="pfd-btn disabled">Join Our Department <span class="pfd-link-status">Coming soon</span></span></div>
+</div></section></main></html>`;
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const round = (value) => Math.round(value * 100) / 100;
+const copy = (value) => JSON.parse(JSON.stringify(value));
+
+function currentFrames() {
+    return mobile && draft.framing.mobile ? draft.framing.mobile : draft.framing;
+}
+
+function selectLayout() {
+    get('desktop').setAttribute('aria-pressed', String(!mobile));
+    get('mobile').setAttribute('aria-pressed', String(mobile));
+    const width = mobile ? 390 : 1440;
+    const scale = Math.min(1, get('preview-box').clientWidth / width);
+    preview.style.width = width + 'px';
+    preview.style.height = '1200px';
+    preview.style.transform = 'scale(' + scale + ')';
+    if (previewLayer) {
+        const height = previewLayer.ownerDocument.querySelector('.pfd-hero').getBoundingClientRect().height;
+        get('preview-box').style.height = Math.ceil(height * scale) + 'px';
+    }
+}
+
+function showPreview(play = false) {
+    selectLayout();
+    if (!draft || !previewImage?.naturalWidth) return;
+    wpadaFrameHeroImage(previewLayer, previewImage, draft.framing);
+    previewLayer.style.setProperty('--pfd-slide-duration', draft.duration + 's');
+    // Scrub the same keyframes used by the theme, including with reduced motion enabled.
+    previewImage.style.animation = 'pfd-hero-motion var(--pfd-slide-duration) linear both';
+    const animation = previewImage.getAnimations()[0];
+    if (!animation) return;
+    animation.currentTime = play || endpoint === 'start' ? 0 : draft.duration * 1000;
+    if (play) animation.play();
+    else animation.pause();
+}
+
+function sync() {
+    const still = draft.motion === 'none';
+    if (still) endpoint = 'start';
+    get('motion').value = draft.motion;
+    get('duration').value = draft.duration;
+    get('mobile-override').checked = Boolean(draft.framing.mobile);
+    get('end').disabled = still;
+    get('play').disabled = still;
+    const frames = currentFrames();
+    for (const key of ['start', 'end']) {
+        get(key).setAttribute('aria-pressed', String(key === endpoint));
+        const marker = get(key + '-marker');
+        marker.hidden = still && key === 'end';
+        marker.classList.toggle('selected', key === endpoint);
+        marker.style.left = frames[key].x + '%';
+        marker.style.top = frames[key].y + '%';
+    }
+    for (const field of fields) get(field).value = frames[endpoint][field];
+    get('previous').disabled = index === 0 || saving;
+    get('next').disabled = index === photos.length - 1 || saving;
+    get('save').disabled = saving;
+    get('position').textContent = (index + 1) + ' of ' + photos.length;
+    showPreview();
+}
+
+function changed() {
+    dirty = true;
+    status.textContent = 'Unsaved changes';
+    sync();
+}
+
+function loadPhoto(target) {
+    if (dirty && !window.confirm('Discard the unsaved changes for this photo?')) {
+        select.selectedIndex = index;
+        return;
+    }
+    index = target;
+    select.selectedIndex = target;
+    const initial = { x: 67, y: 53, zoom: 1 };
+    const entry = settings[photos[index]] ?? {};
+    const saved = entry.framing;
+    const motion = get('motion').querySelectorAll('option');
+    const selectedMotion = Array.from(motion).some((option) => option.value === entry.motion) ? entry.motion : 'none';
+    draft = {
+        duration: entry.duration ?? 7,
+        motion: selectedMotion,
+        framing: { start: copy(saved?.start ?? initial), end: copy(saved?.end ?? saved?.start ?? initial) }
+    };
+    if (saved?.mobile) {
+        draft.framing.mobile = { start: copy(saved.mobile.start), end: copy(saved.mobile.end ?? saved.mobile.start) };
+    }
+    if (!saved && entry.motion === 'zoom') {
+        draft.motion = 'zoom-in';
+        draft.framing.end.zoom = 1.075;
+    }
+    if (!saved && ['pan-left', 'pan-right'].includes(entry.motion)) {
+        draft.motion = 'pan';
+        draft.framing.start.zoom = draft.framing.end.zoom = 1.08;
+        draft.framing.end.x += entry.motion === 'pan-left' ? 5 : -5;
+    }
+    endpoint = 'start';
+    dirty = false;
+    status.textContent = '';
+    const url = '/photos/' + encodeURIComponent(photos[index]);
+    get('source-photo').src = url;
+    if (previewImage) previewImage.src = url;
+    sync();
+}
+
+function applyMotion(value) {
+    draft.motion = value;
+    const frames = currentFrames();
+    if (value === 'zoom-in' || value === 'zoom-out') {
+        const wide = Math.min(1.88, frames.start.zoom);
+        const close = Math.min(2, wide + 0.12);
+        const point = frames.start;
+        frames.start = { ...point, zoom: value === 'zoom-in' ? wide : close };
+        frames.end = { ...point, zoom: value === 'zoom-in' ? close : wide };
+    } else if (value === 'pan') {
+        const point = frames.start;
+        const zoom = Math.max(point.zoom, 1.12);
+        frames.start = { ...point, zoom };
+        frames.end = { ...point, zoom, x: clamp(point.x + (point.x >= 90 ? -12 : 12), 0, 100) };
+    }
+    changed();
+}
+
+function movePoint(event) {
+    const bounds = source.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const point = currentFrames()[endpoint];
+    point.x = round(clamp(100 * (event.clientX - bounds.left) / bounds.width, 0, 100));
+    point.y = round(clamp(100 * (event.clientY - bounds.top) / bounds.height, 0, 100));
+    changed();
+}
+
+async function savePhoto() {
+    const name = photos[index];
+    const snapshot = JSON.stringify(draft);
+    const record = JSON.parse(snapshot);
+    if (record.motion === 'none') {
+        delete record.framing.end;
+        if (record.framing.mobile) delete record.framing.mobile.end;
+    }
+    saving = true;
+    select.disabled = true;
+    sync();
+    try {
+        const response = await fetch('/api/slides', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, settings: record })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+        settings[name] = { ...settings[name], ...record };
+        dirty = snapshot !== JSON.stringify(draft);
+        status.textContent = dirty ? 'Saved. There are newer unsaved edits.' : 'Saved ' + name;
+    } catch (error) {
+        status.textContent = 'Could not save. ' + error.message;
+    } finally {
+        saving = false;
+        select.disabled = false;
+        sync();
+    }
+}
+
+preview.addEventListener('load', () => {
+    previewImage = preview.contentDocument.querySelector('img');
+    previewLayer = previewImage.parentElement;
+    previewImage.addEventListener('load', () => showPreview());
+    previewImage.addEventListener('error', () => { status.textContent = 'Could not open this photo.'; });
+    if (draft) previewImage.src = get('source-photo').src;
+});
+new ResizeObserver(() => showPreview()).observe(get('preview-box').parentElement);
+select.addEventListener('change', () => loadPhoto(select.selectedIndex));
+get('previous').addEventListener('click', () => loadPhoto(index - 1));
+get('next').addEventListener('click', () => loadPhoto(index + 1));
+get('desktop').addEventListener('click', () => { mobile = false; sync(); });
+get('mobile').addEventListener('click', () => { mobile = true; sync(); });
+get('play').addEventListener('click', () => showPreview(true));
+get('motion').addEventListener('change', (event) => applyMotion(event.target.value));
+get('duration').addEventListener('change', (event) => {
+    draft.duration = clamp(event.target.valueAsNumber || 7, 1, 60);
+    changed();
+});
+get('mobile-override').addEventListener('change', (event) => {
+    if (event.target.checked) {
+        const { start, end } = draft.framing;
+        draft.framing.mobile = copy({ start, end });
+        mobile = true;
+    } else {
+        delete draft.framing.mobile;
+    }
+    changed();
+});
+for (const key of ['start', 'end']) get(key).addEventListener('click', () => { endpoint = key; sync(); });
+for (const field of fields) {
+    get(field).addEventListener('change', (event) => {
+        const point = currentFrames()[endpoint];
+        const value = event.target.valueAsNumber;
+        if (Number.isFinite(value)) point[field] = round(clamp(value, field === 'zoom' ? 1 : 0, field === 'zoom' ? 2 : 100));
+        changed();
+    });
+}
+source.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    source.setPointerCapture(event.pointerId);
+    movePoint(event);
+});
+source.addEventListener('pointermove', (event) => {
+    if (source.hasPointerCapture(event.pointerId)) movePoint(event);
+});
+get('save').addEventListener('click', savePhoto);
+window.addEventListener('beforeunload', (event) => {
+    if (dirty) {
+        event.preventDefault();
+        event.returnValue = '';
+    }
+});
+
+(async () => {
+    try {
+        const response = await fetch('/api/slides');
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+        ({ photos, settings } = result);
+        if (!photos.length) {
+            status.textContent = 'No photos found in assets/images/heroes.';
+            return;
+        }
+        select.replaceChildren(...photos.map((name) => new Option(name)));
+        select.disabled = false;
+        get('workspace').hidden = false;
+        loadPhoto(0);
+    } catch (error) {
+        status.textContent = 'Could not load the slideshow. ' + error.message;
+    }
+})();
+</script>
+</body>
+</html>

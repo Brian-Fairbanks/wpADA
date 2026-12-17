@@ -3,7 +3,7 @@ Theme Name: wpADA
 Theme URI: https://www.pflugervillefire.org
 Author: Pflugerville Fire Department / Travis County ESD No. 2
 Description: Accessible custom WordPress theme for Pflugerville Fire Department.
-Version: 0.2.17
+Version: 0.2.18
 Requires at least: 6.6
 Text Domain: wpada
 */
@@ -350,7 +350,7 @@ footer.wp-block-template-part {
   inset: 0;
   background:
     linear-gradient(to bottom, transparent 68%, color-mix(in srgb, var(--pfd-navy) 55%, transparent) 90%, var(--pfd-navy) 100%),
-    linear-gradient(to right, var(--pfd-navy-dark) 0%, color-mix(in srgb, var(--pfd-navy-dark) 86%, transparent) 44%, color-mix(in srgb, var(--pfd-navy-dark) 20%, transparent) 64%, transparent 82%);
+    linear-gradient(to right, color-mix(in srgb, var(--pfd-navy-dark) 70%, transparent) 0%, color-mix(in srgb, var(--pfd-navy-dark) 60.2%, transparent) 33%, color-mix(in srgb, var(--pfd-navy-dark) 14%, transparent) 48%, transparent 61.5%);
 }
 
 .pfd-hero-slide {
@@ -368,6 +368,13 @@ footer.wp-block-template-part {
 .pfd-hero-slide[data-motion="pan-left"] { --pfd-hero-start: scale(1.08); --pfd-hero-end: scale(1.08) translateX(-2%); }
 .pfd-hero-slide[data-motion="pan-right"] { --pfd-hero-start: scale(1.08); --pfd-hero-end: scale(1.08) translateX(2%); }
 .pfd-hero-slide[data-motion="none"] img { animation: none; }
+
+.pfd-hero-slide.has-framing img {
+  max-width: none;
+  max-height: none;
+  transform: var(--pfd-hero-start, none);
+  transform-origin: top left;
+}
 
 @keyframes pfd-hero-motion {
   from { transform: var(--pfd-hero-start, none); }

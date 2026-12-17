@@ -29,7 +29,7 @@ The deployment includes the optimized header and hero images, the slideshow medi
 
 ## Hero slideshow
 
-Add still WebP, JPEG, or PNG images and MP4 clips to `assets/images/heroes/`. Prefix filenames with numbers, such as `01-engine.webp` and `02-training.mp4`, to set the order. The homepage notices new files automatically. The current fire engine photo serves as the still fallback when the folder is empty, media fails, or a visitor prefers reduced motion.
+Add still WebP, JPEG, or PNG images and MP4 clips directly to `assets/images/heroes/`. The homepage discovers new files automatically and shuffles photos and videos together. Each available slide gets one turn before the next shuffle. The fire engine photo serves as the default fallback.
 
 Use short, silent MP4 clips with H.264 video, ideally 5–10 seconds per scene. Export for web playback with the MP4 metadata at the front of the file. Use footage without flashing lights, keep clips decorative, and publish essential information as page text. The rotation accepts still images and MP4 clips. Animated PNG and WebP files are skipped.
 
@@ -41,3 +41,7 @@ Image slides display for seven seconds by default. Videos run until the end of t
   "02-training.mp4": { "duration": 6 }
 }
 ```
+
+Run `python tools/hero-editor.py` from the repository to open the local photo editor. Choose a photo, preview desktop or mobile, and use **Start** and **End** to place the focal points on the source image. The motion menu sets starting values that you can adjust. **Play motion** previews the move, and **Save to slides.json** writes the current photo's settings. You can also set separate mobile framing. To stop the editor, press Ctrl+C in the terminal.
+
+The editor writes `framing.start`, optional `framing.end`, and optional `framing.mobile` in the photo's entry. Each point uses source-image percentages for `x` and `y`, and a `zoom` multiplier from 1 to 2. The homepage aims for the center-right on desktop and the center on mobile, keeping the image within the crop. With reduced motion enabled, the homepage can show a configured photo at its starting frame.

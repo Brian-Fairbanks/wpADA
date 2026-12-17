@@ -4,6 +4,9 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
     const toggle = hero.querySelector('.pfd-hero-playback');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const canPlay = slides.length > 1 || slides.some((slide) => slide.type === 'video' || slide.motion !== 'none');
+    const failures = new Set();
+    let lastShown;
+    let remaining = shuffleSlides();
     let playing = false;
     let active;
     let pending;
@@ -11,7 +14,20 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
     let slideTimer;
     let loadTimer;
     let advanceRequested = false;
-    let failures = 0;
+
+    function shuffleSlides() {
+        const order = slides.map((_, index) => index);
+        for (let index = order.length - 1; index > 0; index--) {
+            const swap = Math.floor(Math.random() * (index + 1));
+            [order[index], order[swap]] = [order[swap], order[index]];
+        }
+        return order;
+    }
+
+    function consume(index) {
+        const position = remaining.indexOf(index);
+        if (position !== -1) remaining.splice(position, 1);
+    }
 
     function updateControl() {
         toggle.dataset.playing = String(playing);
@@ -28,6 +44,7 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
     function remove(item) {
         if (!item) return;
         stopWatching(item);
+        item.resizeObserver?.disconnect();
         if (item.video) {
             item.media.pause();
             item.media.removeAttribute('src');
@@ -52,7 +69,12 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
     }
 
     function nextIndex() {
-        return ((active?.index ?? -1) + 1) % slides.length;
+        if (!remaining.length) remaining = shuffleSlides();
+        if (remaining.length > 1 && remaining[0] === lastShown) {
+            const swap = 1 + Math.floor(Math.random() * (remaining.length - 1));
+            [remaining[0], remaining[swap]] = [remaining[swap], remaining[0]];
+        }
+        return remaining[0];
     }
 
     function advance() {
@@ -62,11 +84,13 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
     }
 
     function skip(index) {
-        if (++failures >= slides.length) {
+        failures.add(index);
+        if (failures.size >= slides.length) {
             stop();
             return;
         }
-        loadSlide((index + 1) % slides.length);
+        if (pending) showPending();
+        else loadSlide(nextIndex());
     }
 
     function checkVideo(item) {
@@ -99,21 +123,20 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
 
         const item = active;
         if (!item.video) {
-            failures = 0;
+            failures.clear();
             slideTimer = setTimeout(advance, slides[item.index].duration * 1000);
             return;
         }
 
         item.media.play().then(() => {
             if (!playing || active !== item) return;
-            failures = 0;
+            failures.clear();
             stopWatching(item);
             watchVideo(item);
         }).catch(() => {
             if (playing && active === item) {
                 advanceRequested = true;
-                if (pending) showPending();
-                else skip(item.index);
+                skip(item.index);
             }
         });
     }
@@ -129,6 +152,8 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
         active = pending;
         pending = null;
         advanceRequested = false;
+        consume(active.index);
+        lastShown = active.index;
         active.layer.classList.add('is-visible');
 
         if (previous) {
@@ -160,6 +185,7 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
             if (pending === item) {
                 clearTimeout(loadTimer);
                 pending = null;
+                consume(index);
             } else if (active === item) {
                 active = null;
                 advanceRequested = true;
@@ -168,13 +194,18 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
             }
             remove(item);
             if (!playing) return;
-            if (pending) showPending();
-            else skip(index);
+            skip(index);
         }
 
         function ready() {
             if (pending !== item) return;
             clearTimeout(loadTimer);
+            if (slide.framing) {
+                const reframe = () => wpadaFrameHeroImage(layer, media, slide.framing);
+                reframe();
+                item.resizeObserver = new ResizeObserver(reframe);
+                item.resizeObserver.observe(layer);
+            }
             item.ready = true;
             showPending();
         }
@@ -192,6 +223,7 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
             });
         } else {
             media.alt = '';
+            if (slide.framing) layer.classList.add('has-framing');
         }
 
         media.addEventListener('error', failed, { once: true });
@@ -203,7 +235,7 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
     }
 
     function start() {
-        failures = 0;
+        failures.clear();
         playing = true;
         hero.classList.remove('is-paused');
         updateControl();
@@ -219,5 +251,13 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
     toggle.hidden = false;
     toggle.addEventListener('click', () => playing ? stop() : start());
     reducedMotion.addEventListener('change', ({ matches }) => { if (matches) stop(); });
-    if (!reducedMotion.matches) start();
+    if (!reducedMotion.matches) {
+        start();
+    } else {
+        const still = remaining.find((index) => slides[index].framing);
+        if (still !== undefined) {
+            advanceRequested = true;
+            loadSlide(still);
+        }
+    }
 });

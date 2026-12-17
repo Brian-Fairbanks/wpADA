@@ -78,6 +78,22 @@ function wpada_hero_media_url( $name, $path ) {
     );
 }
 
+function wpada_hero_frames( $settings ) {
+    $frames = array();
+    foreach ( array( 'start', 'end' ) as $key ) {
+        $point = $settings[ $key ] ?? null;
+        if ( ! is_array( $point ) || ! is_numeric( $point['x'] ?? null ) || ! is_numeric( $point['y'] ?? null ) || ! is_numeric( $point['zoom'] ?? null ) ) {
+            continue;
+        }
+        $frames[ $key ] = array(
+            'x'    => max( 0, min( 100, (float) $point['x'] ) ),
+            'y'    => max( 0, min( 100, (float) $point['y'] ) ),
+            'zoom' => max( 1, min( 2, (float) $point['zoom'] ) ),
+        );
+    }
+    return isset( $frames['start'] ) ? $frames : array();
+}
+
 function wpada_hero_slides() {
     $files = wpada_hero_files();
     $config_path = get_theme_file_path( 'assets/images/heroes/slides.json' );
@@ -101,13 +117,29 @@ function wpada_hero_slides() {
         $settings = $config[ $name ] ?? array();
         $duration = $settings['duration'] ?? null;
         $motion = $settings['motion'] ?? 'none';
-        $slides[] = array(
+        $framing = $video ? array() : wpada_hero_frames( $settings['framing'] ?? array() );
+        if ( $framing ) {
+            $mobile = wpada_hero_frames( $settings['framing']['mobile'] ?? array() );
+            if ( $mobile ) {
+                $framing['mobile'] = $mobile;
+            }
+            $moves = ( isset( $framing['end'] ) && $framing['start'] !== $framing['end'] )
+                || ( isset( $mobile['end'] ) && $mobile['start'] !== $mobile['end'] );
+            $motion = $moves ? 'framed' : 'none';
+        } elseif ( $video || ! in_array( $motion, array( 'zoom', 'pan-left', 'pan-right' ), true ) ) {
+            $motion = 'none';
+        }
+        $slide = array(
             'src'      => wpada_hero_media_url( $name, $file['path'] ),
             'type'     => $video ? 'video' : 'image',
             'duration' => is_numeric( $duration ) ? max( 1, min( 60, (float) $duration ) ) : ( $video ? null : 7 ),
-            'motion'   => ! $video && in_array( $motion, array( 'zoom', 'pan-left', 'pan-right' ), true ) ? $motion : 'none',
+            'motion'   => $motion,
             'poster'   => $video ? ( $posters[ $stem ] ?? '' ) : '',
         );
+        if ( $framing ) {
+            $slide['framing'] = $framing;
+        }
+        $slides[] = $slide;
     }
 
     return $slides;

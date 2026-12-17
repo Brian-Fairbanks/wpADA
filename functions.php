@@ -35,14 +35,15 @@ function wpada_enqueue_hero_slideshow() {
         return;
     }
 
+    $framing = file_get_contents( get_theme_file_path( 'assets/js/hero-framing.js' ) );
     $script = file_get_contents( get_theme_file_path( 'assets/js/hero-slideshow.js' ) );
-    if ( false === $script ) {
+    if ( false === $framing || false === $script ) {
         return;
     }
 
     wp_register_script( 'wpada-hero-slideshow', false, array(), null, true );
     wp_enqueue_script( 'wpada-hero-slideshow' );
-    wp_add_inline_script( 'wpada-hero-slideshow', $script );
+    wp_add_inline_script( 'wpada-hero-slideshow', $framing . "\n" . $script );
 }
 add_action( 'wp_enqueue_scripts', 'wpada_enqueue_hero_slideshow' );
 
