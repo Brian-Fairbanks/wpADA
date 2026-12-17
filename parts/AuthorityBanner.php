@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
     </div>
     <div class="pfd-stat-card">
       <dt class="pfd-stat-label">Service Area Size</dt>
-      <dd class="pfd-stat-number">77 square miles</dd>
+      <dd class="pfd-stat-number">77 <span aria-hidden="true">mi²</span><span class="screen-reader-text">square miles</span></dd>
     </div>
   </dl>
 </section>

@@ -7,6 +7,7 @@
  */
 
 $hero = wpada_image_data_uri( 'fire-engine.webp' );
+$hero_slides = wpada_hero_slides();
 $facebook_page = 'https://www.facebook.com/PflugervilleFire/';
 $facebook_feed = add_query_arg(
     array( 'href' => rawurlencode( $facebook_page ), 'tabs' => 'timeline', 'height' => 500, 'show_facepile' => 'false' ),
@@ -69,10 +70,12 @@ $page_link = static function ( $path, $label, $class_name = '' ) use ( $page_lin
 
 ?>
 <!-- wp:html -->
-  <section class="pfd-hero" aria-labelledby="pfd-hero-heading">
-    <?php if ( '' !== $hero ) : ?>
-    <div class="pfd-hero-photo">
-      <img src="<?php echo esc_attr( $hero ); ?>" width="1600" height="1130" fetchpriority="high" alt="">
+  <section class="pfd-hero" aria-labelledby="pfd-hero-heading"<?php if ( $hero_slides ) : ?> data-hero-slides="<?php echo esc_attr( wp_json_encode( $hero_slides ) ); ?>"<?php endif; ?>>
+    <?php if ( '' !== $hero || $hero_slides ) : ?>
+    <div class="pfd-hero-photo" aria-hidden="true">
+      <?php if ( '' !== $hero ) : ?>
+        <img src="<?php echo esc_attr( $hero ); ?>" width="1600" height="1130" fetchpriority="high" alt="">
+      <?php endif; ?>
     </div>
     <?php endif; ?>
     <div class="pfd-container pfd-hero-content">
@@ -82,6 +85,9 @@ $page_link = static function ( $path, $label, $class_name = '' ) use ( $page_lin
       <div class="pfd-hero-actions">
         <a href="#how-can-we-help" class="pfd-btn pfd-btn--gold">Citizen Services</a>
         <?php $page_link( 'careers', 'Join Our Department', 'pfd-btn pfd-btn--outline' ); ?>
+        <?php if ( $hero_slides ) : ?>
+          <button type="button" class="pfd-btn pfd-btn--outline pfd-hero-playback" hidden>Play slideshow</button>
+        <?php endif; ?>
       </div>
     </div>
   </section>

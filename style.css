@@ -3,7 +3,7 @@ Theme Name: wpADA
 Theme URI: https://www.pflugervillefire.org
 Author: Pflugerville Fire Department / Travis County ESD No. 2
 Description: Accessible custom WordPress theme for Pflugerville Fire Department.
-Version: 0.2.13
+Version: 0.2.14
 Requires at least: 6.6
 Text Domain: wpada
 */
@@ -334,7 +334,8 @@ footer.wp-block-template-part {
   inset: 0;
 }
 
-.pfd-hero-photo img {
+.pfd-hero-photo img,
+.pfd-hero-slide video {
   display: block;
   width: 100%;
   height: 100%;
@@ -345,10 +346,42 @@ footer.wp-block-template-part {
 .pfd-hero-photo::after {
   content: "";
   position: absolute;
+  z-index: 2;
   inset: 0;
   background:
     linear-gradient(to bottom, transparent 68%, color-mix(in srgb, var(--pfd-navy) 55%, transparent) 90%, var(--pfd-navy) 100%),
     linear-gradient(to right, var(--pfd-navy-dark) 0%, color-mix(in srgb, var(--pfd-navy-dark) 86%, transparent) 44%, color-mix(in srgb, var(--pfd-navy-dark) 20%, transparent) 64%, transparent 82%);
+}
+
+.pfd-hero-slide {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity 450ms ease;
+}
+
+.pfd-hero-slide.is-visible { opacity: 1; }
+.pfd-hero-slide.is-visible img { animation: pfd-hero-motion var(--pfd-slide-duration) linear both; }
+.pfd-hero-slide[data-motion="zoom"] { --pfd-hero-end: scale(1.075); }
+.pfd-hero-slide[data-motion="pan-left"] { --pfd-hero-start: scale(1.08); --pfd-hero-end: scale(1.08) translateX(-2%); }
+.pfd-hero-slide[data-motion="pan-right"] { --pfd-hero-start: scale(1.08); --pfd-hero-end: scale(1.08) translateX(2%); }
+.pfd-hero-slide[data-motion="none"] img { animation: none; }
+
+@keyframes pfd-hero-motion {
+  from { transform: var(--pfd-hero-start, none); }
+  to { transform: var(--pfd-hero-end, none); }
+}
+
+.pfd-hero.is-paused .pfd-hero-slide img { animation-play-state: paused; }
+.pfd-hero.is-paused .pfd-hero-slide { transition: none; }
+.pfd-hero-playback { font: inherit; font-weight: 750; cursor: pointer; }
+.pfd-hero-playback[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pfd-hero-slide { transition: none; }
+  .pfd-hero-slide.is-visible img { animation: none; }
 }
 
 .pfd-home {

@@ -25,4 +25,19 @@ cPanel Git Version Control requires a committed `.cpanel.yml` at the repository 
 
 After accessibility review, open the repository in cPanel Git Version Control and select **Update from Remote**. If the repository path is the staging theme directory, this updates the theme in place. If the checkout is in a separate directory, select **Deploy HEAD Commit** to copy the theme files to `wpADA`. A direct push to a cPanel-managed repository can trigger automatic deployment. [cPanel push and pull deployment](https://docs.cpanel.net/knowledge-base/web-services/guide-to-git-deployment/#manual-or-pull-deployment)
 
-The deployment includes the optimized header and hero images and the WebP files under `assets/images/footer-badges/`.
+The deployment includes the optimized header and hero images, the slideshow media, and the WebP files under `assets/images/footer-badges/`.
+
+## Hero slideshow
+
+Add still WebP, JPEG, or PNG images and MP4 clips to `assets/images/heroes/`. Prefix filenames with numbers, such as `01-engine.webp` and `02-training.mp4`, to set the order. The homepage notices new files automatically. The current fire engine photo serves as the still fallback when the folder is empty, media fails, or a visitor prefers reduced motion.
+
+Use short, silent MP4 clips with H.264 video, ideally 5–10 seconds per scene. Export for web playback with the MP4 metadata at the front of the file. Use footage without flashing lights, keep clips decorative, and publish essential information as page text. The rotation accepts still images and MP4 clips. Animated PNG and WebP files are skipped.
+
+Image slides display for seven seconds by default. Videos run until the end of the clip. To override timing or add gentle motion to an image, edit `assets/images/heroes/slides.json`. The keys are exact filenames, `duration` is in seconds, and `motion` accepts `none`, `zoom`, `pan-left`, or `pan-right`. An optional accompanying image such as `02-training.poster.webp` serves as the video's poster and stays out of the rotation.
+
+```json
+{
+  "01-engine.webp": { "duration": 8, "motion": "zoom" },
+  "02-training.mp4": { "duration": 6 }
+}
+```

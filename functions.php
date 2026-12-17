@@ -3,6 +3,8 @@
  * wpADA Theme Functions and Definitions
  */
 
+require_once __DIR__ . '/parts/hero-media.php';
+
 if ( ! function_exists( 'wpada_setup' ) ) {
     function wpada_setup() {
         // Support editor styles so Site Editor previews match front-end CSS
@@ -27,6 +29,22 @@ function wpada_enqueue_assets() {
     wp_add_inline_style( 'wpada-style', $stylesheet );
 }
 add_action( 'wp_enqueue_scripts', 'wpada_enqueue_assets' );
+
+function wpada_enqueue_hero_slideshow() {
+    if ( ! is_front_page() || ! wpada_hero_slides() ) {
+        return;
+    }
+
+    $script = file_get_contents( get_theme_file_path( 'assets/js/hero-slideshow.js' ) );
+    if ( false === $script ) {
+        return;
+    }
+
+    wp_register_script( 'wpada-hero-slideshow', false, array(), null, true );
+    wp_enqueue_script( 'wpada-hero-slideshow' );
+    wp_add_inline_script( 'wpada-hero-slideshow', $script );
+}
+add_action( 'wp_enqueue_scripts', 'wpada_enqueue_hero_slideshow' );
 
 /** Ask Facebook to render the timeline at its actual available width. */
 function wpada_enqueue_facebook_feed() {
