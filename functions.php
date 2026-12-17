@@ -28,6 +28,40 @@ function wpada_enqueue_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'wpada_enqueue_assets' );
 
+/** Ask Facebook to render the timeline at its actual available width. */
+function wpada_enqueue_facebook_feed() {
+    if ( ! is_front_page() ) {
+        return;
+    }
+
+    wp_register_script( 'wpada-facebook-feed', false, array(), null, true );
+    wp_enqueue_script( 'wpada-facebook-feed' );
+    wp_add_inline_script( 'wpada-facebook-feed', <<<'JS'
+document.querySelectorAll('[data-pfd-facebook-src]').forEach((frame) => {
+    const container = frame.parentElement;
+    const source = new URL(frame.dataset.pfdFacebookSrc);
+
+    function resizeFeed() {
+        const width = Math.min(500, Math.floor(container.getBoundingClientRect().width));
+        frame.hidden = width < 180;
+        if (frame.hidden || source.searchParams.get('width') === String(width)) {
+            return;
+        }
+
+        source.searchParams.set('width', width);
+        frame.src = source.href;
+    }
+
+    resizeFeed();
+    if ('ResizeObserver' in window) {
+        new ResizeObserver(resizeFeed).observe(container);
+    }
+});
+JS
+    );
+}
+add_action( 'wp_enqueue_scripts', 'wpada_enqueue_facebook_feed' );
+
 /**
  * Read a bundled WebP for use on hosts that block direct theme file requests.
  */

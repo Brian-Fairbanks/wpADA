@@ -7,6 +7,11 @@
  */
 
 $hero = wpada_image_data_uri( 'fire-engine.webp' );
+$facebook_page = 'https://www.facebook.com/PflugervilleFire/';
+$facebook_feed = add_query_arg(
+    array( 'href' => rawurlencode( $facebook_page ), 'tabs' => 'timeline', 'height' => 500, 'show_facepile' => 'false' ),
+    'https://www.facebook.com/plugins/page.php'
+);
 
 $services = array(
     'fire-stations' => array(
@@ -148,6 +153,15 @@ $page_link = static function ( $path, $label, $class_name = '' ) use ( $page_lin
         <h2>Because We Care, Share Your Story</h2>
         <p>Did our firefighters or paramedics help you or a loved one? Let our crews know how they made a difference.</p>
         <?php $page_link( 'share-your-story', 'Read & Share Stories', 'pfd-btn pfd-btn--gold' ); ?>
+      </div>
+    </div>
+  </section>
+  <section class="pfd-facebook-section" aria-labelledby="pfd-facebook-heading">
+    <div class="pfd-container">
+      <h2 id="pfd-facebook-heading">Follow us on Facebook</h2>
+      <p><a href="<?php echo esc_url( $facebook_page ); ?>">View Pflugerville Fire on Facebook</a></p>
+      <div class="pfd-facebook-frame">
+        <iframe title="Pflugerville Fire Department Facebook timeline" loading="lazy" height="500" data-pfd-facebook-src="<?php echo esc_url( $facebook_feed ); ?>" hidden></iframe>
       </div>
     </div>
   </section>
