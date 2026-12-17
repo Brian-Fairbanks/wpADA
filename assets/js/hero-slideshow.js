@@ -7,7 +7,10 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
     let playing = false;
     let active;
     let pending;
-    let timer;
+    let retiring;
+    let slideTimer;
+    let loadTimer;
+    let advanceRequested = false;
     let failures = 0;
 
     function updateControl() {
@@ -15,18 +18,47 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
         toggle.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
     }
 
+    function stopWatching(item) {
+        if (item?.frameCallback !== undefined) {
+            item.media.cancelVideoFrameCallback(item.frameCallback);
+            item.frameCallback = undefined;
+        }
+    }
+
+    function remove(item) {
+        if (!item) return;
+        stopWatching(item);
+        if (item.video) {
+            item.media.pause();
+            item.media.removeAttribute('src');
+            item.media.load();
+        }
+        item.layer.remove();
+    }
+
     function stop() {
         playing = false;
-        clearTimeout(timer);
-        pending?.remove();
+        advanceRequested = false;
+        clearTimeout(slideTimer);
+        clearTimeout(loadTimer);
+        remove(pending);
+        remove(retiring);
         pending = null;
+        retiring = null;
+        stopWatching(active);
         if (active?.video) active.media.pause();
         hero.classList.add('is-paused');
         updateControl();
     }
 
+    function nextIndex() {
+        return ((active?.index ?? -1) + 1) % slides.length;
+    }
+
     function advance() {
-        loadSlide(((active?.index ?? -1) + 1) % slides.length);
+        advanceRequested = true;
+        if (pending) showPending();
+        else loadSlide(nextIndex());
     }
 
     function skip(index) {
@@ -37,62 +69,114 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
         loadSlide((index + 1) % slides.length);
     }
 
+    function checkVideo(item) {
+        if (!playing || active !== item) return;
+        const { media, index } = item;
+        const end = Math.min(media.duration, slides[index].duration ?? Infinity);
+        if (!Number.isFinite(end)) return;
+
+        const untilFade = end - Math.min(0.5, end / 2) - media.currentTime;
+        if (untilFade <= 0) {
+            advance();
+        } else if (untilFade <= 2 && !pending) {
+            loadSlide(nextIndex());
+        }
+    }
+
+    function watchVideo(item) {
+        if (!playing || active !== item) return;
+        checkVideo(item);
+        if (playing && active === item && item.media.requestVideoFrameCallback) {
+            item.frameCallback = item.media.requestVideoFrameCallback(() => {
+                item.frameCallback = undefined;
+                watchVideo(item);
+            });
+        }
+    }
+
     function playActive() {
         if (!playing || !active) return;
 
-        const { index, media, video } = active;
-        const { duration } = slides[index];
-        if (!video) {
+        const item = active;
+        if (!item.video) {
             failures = 0;
-            timer = setTimeout(advance, duration * 1000);
+            slideTimer = setTimeout(advance, slides[item.index].duration * 1000);
             return;
         }
 
-        media.play().then(() => {
-            if (!playing || active?.media !== media) return;
+        item.media.play().then(() => {
+            if (!playing || active !== item) return;
             failures = 0;
-            if (duration !== null) {
-                timer = setTimeout(advance, Math.max(0, duration - media.currentTime) * 1000);
-            }
+            stopWatching(item);
+            watchVideo(item);
         }).catch(() => {
-            if (playing && active?.media === media) skip(index);
+            if (playing && active === item) {
+                advanceRequested = true;
+                if (pending) showPending();
+                else skip(item.index);
+            }
         });
     }
 
+    function showPending() {
+        if (!advanceRequested || !pending?.ready) return;
+
+        clearTimeout(slideTimer);
+        const previous = active;
+        stopWatching(previous);
+        remove(retiring);
+        retiring = previous;
+        active = pending;
+        pending = null;
+        advanceRequested = false;
+        active.layer.classList.add('is-visible');
+
+        if (previous) {
+            // Keep the outgoing clip moving until the incoming slide has faded in.
+            setTimeout(() => {
+                if (retiring !== previous) return;
+                remove(previous);
+                retiring = null;
+            }, reducedMotion.matches ? 0 : 450);
+        }
+        playActive();
+    }
+
     function loadSlide(index) {
-        clearTimeout(timer);
-        pending?.remove();
-        if (active?.video) active.media.pause();
+        clearTimeout(loadTimer);
+        remove(pending);
 
         const slide = slides[index];
         const video = slide.type === 'video';
         const layer = document.createElement('div');
         const media = document.createElement(video ? 'video' : 'img');
+        const item = { index, layer, media, video, ready: false };
         layer.className = 'pfd-hero-slide';
         layer.dataset.motion = slide.motion;
         layer.style.setProperty('--pfd-slide-duration', `${slide.duration ?? 7}s`);
-        pending = layer;
+        pending = item;
 
         function failed() {
-            if (pending !== layer && active?.layer !== layer) return;
-            if (pending === layer) {
+            if (pending === item) {
+                clearTimeout(loadTimer);
                 pending = null;
-            } else {
+            } else if (active === item) {
                 active = null;
+                advanceRequested = true;
+            } else {
+                return;
             }
-            layer.remove();
-            if (playing) skip(index);
+            remove(item);
+            if (!playing) return;
+            if (pending) showPending();
+            else skip(index);
         }
 
         function ready() {
-            if (pending !== layer) return;
-            clearTimeout(timer);
-            const previous = active;
-            pending = null;
-            active = { index, layer, media, video };
-            layer.classList.add('is-visible');
-            if (previous) setTimeout(() => previous.layer.remove(), 500);
-            playActive();
+            if (pending !== item) return;
+            clearTimeout(loadTimer);
+            item.ready = true;
+            showPending();
         }
 
         if (video) {
@@ -100,8 +184,11 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
             media.playsInline = true;
             media.preload = 'auto';
             if (slide.poster) media.poster = slide.poster;
+            if (!media.requestVideoFrameCallback) {
+                media.addEventListener('timeupdate', () => checkVideo(item));
+            }
             media.addEventListener('ended', () => {
-                if (playing && active?.media === media) advance();
+                if (playing && active === item) advance();
             });
         } else {
             media.alt = '';
@@ -111,7 +198,7 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
         media.addEventListener(video ? 'loadeddata' : 'load', ready, { once: true });
         layer.append(media);
         photo.append(layer);
-        timer = setTimeout(failed, 12000);
+        loadTimer = setTimeout(failed, 12000);
         media.src = slide.src;
     }
 
@@ -125,7 +212,7 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
     }
 
     if (!canPlay) {
-        loadSlide(0);
+        advance();
         return;
     }
 
