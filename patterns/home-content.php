@@ -78,6 +78,11 @@ $page_link = static function ( $path, $label, $class_name = '' ) use ( $page_lin
       <?php endif; ?>
     </div>
     <?php endif; ?>
+    <?php if ( $hero_slides ) : ?>
+      <button type="button" class="pfd-hero-playback" aria-label="Play slideshow" data-playing="false" hidden>
+        <span class="pfd-hero-playback-icon" aria-hidden="true"></span>
+      </button>
+    <?php endif; ?>
     <div class="pfd-container pfd-hero-content">
       <p class="pfd-eyebrow">Pflugerville Fire Department</p>
       <h1 id="pfd-hero-heading"><span>Always Training.</span> <span>Always Ready.</span></h1>
@@ -85,9 +90,6 @@ $page_link = static function ( $path, $label, $class_name = '' ) use ( $page_lin
       <div class="pfd-hero-actions">
         <a href="#how-can-we-help" class="pfd-btn pfd-btn--gold">Citizen Services</a>
         <?php $page_link( 'careers', 'Join Our Department', 'pfd-btn pfd-btn--outline' ); ?>
-        <?php if ( $hero_slides ) : ?>
-          <button type="button" class="pfd-btn pfd-btn--outline pfd-hero-playback" hidden>Play slideshow</button>
-        <?php endif; ?>
       </div>
     </div>
   </section>

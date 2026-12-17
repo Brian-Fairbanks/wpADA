@@ -10,6 +10,11 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
     let timer;
     let failures = 0;
 
+    function updateControl() {
+        toggle.dataset.playing = String(playing);
+        toggle.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
+    }
+
     function stop() {
         playing = false;
         clearTimeout(timer);
@@ -17,7 +22,7 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
         pending = null;
         if (active?.video) active.media.pause();
         hero.classList.add('is-paused');
-        toggle.textContent = 'Play slideshow';
+        updateControl();
     }
 
     function advance() {
@@ -114,7 +119,7 @@ document.querySelectorAll('[data-hero-slides]').forEach((hero) => {
         failures = 0;
         playing = true;
         hero.classList.remove('is-paused');
-        toggle.textContent = 'Pause slideshow';
+        updateControl();
         if (active) playActive();
         else advance();
     }
