@@ -169,8 +169,10 @@ $page_link = static function ( $path, $label, $class_name = '' ) use ( $page_lin
   </section>
   <section class="pfd-social-section" aria-labelledby="pfd-social-heading">
     <div class="pfd-container">
-      <h2 id="pfd-social-heading">Socials</h2>
-      <?php get_template_part( 'parts/social-links', null, array( 'label' => 'Homepage social media', 'show_labels' => true ) ); ?>
+      <div class="pfd-social-heading">
+        <h2 id="pfd-social-heading">Socials</h2>
+        <?php get_template_part( 'parts/social-links', null, array( 'label' => 'Homepage social media' ) ); ?>
+      </div>
       <div class="pfd-social-grid">
         <section aria-labelledby="pfd-facebook-heading">
           <h3 id="pfd-facebook-heading">Follow us on Facebook</h3>
