@@ -24,13 +24,6 @@ $badge_groups = array(
         array( 'open-government', 'Texas Transparency Star for Open Government and Compliance', 'https://comptroller.texas.gov/transparency/local/stars/open.php' ),
     ),
 );
-$social_links = array(
-    'Facebook' => 'https://www.facebook.com/PflugervilleFire/',
-    'LinkedIn' => 'https://www.linkedin.com/company/25066163/',
-    'YouTube' => 'https://www.youtube.com/channel/UCLwNyDBFjFOg-N0TdP-3SCw/videos',
-    'Instagram' => 'https://www.instagram.com/pflugervillefiredepartment/',
-    'Nextdoor' => 'https://nextdoor.com/agency-detail/tx/pflugerville/pflugerville-area-fire-department-1/',
-);
 $footer_menu = wp_nav_menu( array(
     'menu' => 'Footer',
     'container' => false,
@@ -89,14 +82,10 @@ $footer_menu = wp_nav_menu( array(
         </ul>
       <?php endif; ?>
     </nav>
-    <nav aria-label="Social media">
+    <div>
       <h2>Follow us</h2>
-      <ul class="pfd-footer-link-list" role="list">
-        <?php foreach ( $social_links as $label => $url ) : ?>
-          <li><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a></li>
-        <?php endforeach; ?>
-      </ul>
-    </nav>
+      <?php get_template_part( 'parts/social-links', null, array( 'label' => 'Footer social media' ) ); ?>
+    </div>
   </div>
   <p class="pfd-footer-copyright">&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> Travis County ESD No. 2 / Pflugerville Fire Department. All rights reserved.</p>
 </div>

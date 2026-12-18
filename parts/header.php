@@ -57,5 +57,6 @@ $weather_url = wpada_public_page_url( 'fire-station-weather-conditions' );
       </div>
     </form>
     <p class="pfd-emergency">For emergencies, call <a href="tel:911">9-1-1</a>.</p>
+    <?php get_template_part( 'parts/social-links', null, array( 'label' => 'Header social media' ) ); ?>
   </div>
 </div>

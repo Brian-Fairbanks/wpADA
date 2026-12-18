@@ -47,7 +47,7 @@ function wpada_enqueue_hero_slideshow() {
 }
 add_action( 'wp_enqueue_scripts', 'wpada_enqueue_hero_slideshow' );
 
-/** Ask Facebook to render the timeline at its actual available width. */
+/** Fit the Facebook timeline to its column and the neighboring videos. */
 function wpada_enqueue_facebook_feed() {
     if ( ! is_front_page() ) {
         return;
@@ -59,27 +59,52 @@ function wpada_enqueue_facebook_feed() {
 document.querySelectorAll('[data-pfd-facebook-src]').forEach((frame) => {
     const container = frame.parentElement;
     const source = new URL(frame.dataset.pfdFacebookSrc);
+    const defaultHeight = Number(frame.height);
+    const desktop = window.matchMedia('(min-width: 52rem)');
+    const lastVideo = frame.closest('.pfd-social-grid')?.querySelector('.pfd-youtube-video:last-child');
 
     function resizeFeed() {
-        const width = Math.min(500, Math.floor(container.getBoundingClientRect().width));
+        const bounds = container.getBoundingClientRect();
+        const width = Math.min(500, Math.floor(bounds.width));
         frame.hidden = width < 180;
-        if (frame.hidden || source.searchParams.get('width') === String(width)) {
+        if (frame.hidden) return;
+
+        const height = desktop.matches && lastVideo
+            ? Math.max(defaultHeight, Math.floor(lastVideo.getBoundingClientRect().bottom - bounds.top))
+            : defaultHeight;
+        if (source.searchParams.get('width') === String(width) && frame.height === String(height)) {
             return;
         }
 
+        frame.height = height;
+        source.searchParams.set('height', height);
         source.searchParams.set('width', width);
         frame.src = source.href;
     }
 
     resizeFeed();
     if ('ResizeObserver' in window) {
-        new ResizeObserver(resizeFeed).observe(container);
+        const observer = new ResizeObserver(resizeFeed);
+        observer.observe(container);
+        if (lastVideo) observer.observe(lastVideo.parentElement);
+    } else {
+        window.addEventListener('resize', resizeFeed);
     }
 });
 JS
     );
 }
 add_action( 'wp_enqueue_scripts', 'wpada_enqueue_facebook_feed' );
+
+function wpada_social_links() {
+    return array(
+        'facebook'  => array( 'label' => 'Facebook', 'url' => 'https://www.facebook.com/PflugervilleFire/' ),
+        'linkedin'  => array( 'label' => 'LinkedIn', 'url' => 'https://www.linkedin.com/company/25066163/' ),
+        'youtube'   => array( 'label' => 'YouTube', 'url' => 'https://www.youtube.com/channel/UCLwNyDBFjFOg-N0TdP-3SCw/videos' ),
+        'instagram' => array( 'label' => 'Instagram', 'url' => 'https://www.instagram.com/pflugervillefiredepartment/' ),
+        'nextdoor'  => array( 'label' => 'Nextdoor', 'url' => 'https://nextdoor.com/agency-detail/tx/pflugerville/pflugerville-area-fire-department-1/' ),
+    );
+}
 
 /** Return the newest videos from the district's public YouTube feed. */
 function wpada_recent_youtube_videos() {
