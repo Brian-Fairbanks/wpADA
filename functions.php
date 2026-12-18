@@ -81,6 +81,58 @@ JS
 }
 add_action( 'wp_enqueue_scripts', 'wpada_enqueue_facebook_feed' );
 
+/** Return the newest videos from the district's public YouTube feed. */
+function wpada_recent_youtube_videos() {
+    $feed_url = 'https://www.youtube.com/feeds/videos.xml?channel_id=UCLwNyDBFjFOg-N0TdP-3SCw';
+    $retry_key = 'wpada_youtube_feed_unavailable';
+    if ( get_transient( $retry_key ) ) {
+        return array();
+    }
+
+    require_once ABSPATH . WPINC . '/feed.php';
+
+    $cache_lifetime = static function ( $lifetime, $url ) use ( $feed_url ) {
+        return $feed_url === $url ? 30 * MINUTE_IN_SECONDS : $lifetime;
+    };
+    $feed_options = static function ( $feed, $url ) use ( $feed_url ) {
+        if ( $feed_url === $url ) {
+            $feed->enable_order_by_date( false );
+        }
+    };
+    $request_args = static function ( $args, $url ) use ( $feed_url ) {
+        if ( $feed_url === $url ) {
+            $args['timeout'] = 3;
+        }
+        return $args;
+    };
+
+    add_filter( 'wp_feed_cache_transient_lifetime', $cache_lifetime, 10, 2 );
+    add_action( 'wp_feed_options', $feed_options, 10, 2 );
+    add_filter( 'http_request_args', $request_args, 10, 2 );
+    $feed = fetch_feed( $feed_url );
+    remove_filter( 'http_request_args', $request_args, 10 );
+    remove_action( 'wp_feed_options', $feed_options, 10 );
+    remove_filter( 'wp_feed_cache_transient_lifetime', $cache_lifetime, 10 );
+
+    if ( is_wp_error( $feed ) ) {
+        set_transient( $retry_key, true, 5 * MINUTE_IN_SECONDS );
+        return array();
+    }
+
+    $videos = array();
+    foreach ( $feed->get_items() as $item ) {
+        $title = trim( wp_strip_all_tags( html_entity_decode( (string) $item->get_title(), ENT_QUOTES, 'UTF-8' ) ) );
+        if ( '' === $title || ! preg_match( '/\Ayt:video:([A-Za-z0-9_-]{11})\z/', (string) $item->get_id(), $match ) ) {
+            continue;
+        }
+        $videos[ $match[1] ] = $title;
+        if ( 2 === count( $videos ) ) {
+            break;
+        }
+    }
+    return $videos;
+}
+
 /**
  * Read a bundled WebP for use on hosts that block direct theme file requests.
  */

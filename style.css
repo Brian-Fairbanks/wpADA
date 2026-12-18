@@ -3,7 +3,7 @@ Theme Name: wpADA
 Theme URI: https://www.pflugervillefire.org
 Author: Pflugerville Fire Department / Travis County ESD No. 2
 Description: Accessible custom WordPress theme for Pflugerville Fire Department.
-Version: 0.2.18
+Version: 0.2.19
 Requires at least: 6.6
 Text Domain: wpada
 */
@@ -658,22 +658,42 @@ footer.wp-block-template-part {
 .pfd-tax-box hr { border: 0; border-top: 1px solid var(--pfd-border); }
 .pfd-story-box { background: var(--pfd-navy); color: #fff; }
 
-.pfd-facebook-section {
+.pfd-social-section {
   padding-block: clamp(2rem, 5vw, 4rem);
-  text-align: center;
 }
 
-.pfd-facebook-section h2 {
+.pfd-social-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  max-inline-size: 72rem;
+}
+
+@media (min-width: 52rem) {
+  .pfd-social-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.pfd-social-section h2 {
   margin: 0;
   color: var(--pfd-navy-dark);
   font-size: clamp(1.55rem, 3vw, 2.4rem);
   line-height: 1.1;
 }
 
-.pfd-facebook-section p { margin: 0.75rem 0 1.25rem; }
-.pfd-facebook-section a { color: var(--pfd-navy); }
-.pfd-facebook-frame { inline-size: min(100%, 500px); margin-inline: auto; }
+.pfd-social-section p { margin: 0.75rem 0 1.25rem; }
+.pfd-social-section a { color: var(--pfd-navy); }
+.pfd-facebook-frame { inline-size: min(100%, 500px); }
 .pfd-facebook-frame iframe:not([hidden]) { display: block; inline-size: 100%; border: 0; }
+.pfd-youtube-video + .pfd-youtube-video { margin-block-start: 1.25rem; }
+.pfd-youtube-video h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.pfd-youtube-video iframe {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  min-block-size: 200px;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
 
 @media (max-width: 52rem) {
   .pfd-hero { min-height: 0; background: var(--pfd-navy-dark); }

@@ -13,6 +13,8 @@ $facebook_feed = add_query_arg(
     array( 'href' => rawurlencode( $facebook_page ), 'tabs' => 'timeline', 'height' => 500, 'show_facepile' => 'false' ),
     'https://www.facebook.com/plugins/page.php'
 );
+$youtube_channel = 'https://www.youtube.com/@TravisCountyESDNo.2';
+$youtube_videos = wpada_recent_youtube_videos();
 
 $services = array(
     'fire-stations' => array(
@@ -164,13 +166,25 @@ $page_link = static function ( $path, $label, $class_name = '' ) use ( $page_lin
       </div>
     </div>
   </section>
-  <section class="pfd-facebook-section" aria-labelledby="pfd-facebook-heading">
-    <div class="pfd-container">
-      <h2 id="pfd-facebook-heading">Follow us on Facebook</h2>
-      <p><a href="<?php echo esc_url( $facebook_page ); ?>">View Pflugerville Fire on Facebook</a></p>
-      <div class="pfd-facebook-frame">
-        <iframe title="Pflugerville Fire Department Facebook timeline" loading="lazy" height="500" data-pfd-facebook-src="<?php echo esc_url( $facebook_feed ); ?>" hidden></iframe>
-      </div>
+  <div class="pfd-social-section">
+    <div class="pfd-container pfd-social-grid">
+      <section aria-labelledby="pfd-facebook-heading">
+        <h2 id="pfd-facebook-heading">Follow us on Facebook</h2>
+        <p><a href="<?php echo esc_url( $facebook_page ); ?>">View Pflugerville Fire on Facebook</a></p>
+        <div class="pfd-facebook-frame">
+          <iframe title="Pflugerville Fire Department Facebook timeline" loading="lazy" height="500" data-pfd-facebook-src="<?php echo esc_url( $facebook_feed ); ?>" hidden></iframe>
+        </div>
+      </section>
+      <section aria-labelledby="pfd-youtube-heading">
+        <h2 id="pfd-youtube-heading">Latest YouTube videos</h2>
+        <p><a href="<?php echo esc_url( $youtube_channel ); ?>">View all Travis County ESD No. 2 videos on YouTube</a></p>
+        <?php foreach ( $youtube_videos as $video_id => $video_title ) : ?>
+          <div class="pfd-youtube-video">
+            <h3><a href="<?php echo esc_url( 'https://www.youtube.com/watch?v=' . $video_id ); ?>"><?php echo esc_html( $video_title ); ?></a></h3>
+            <iframe title="<?php echo esc_attr( $video_title ); ?>" loading="lazy" width="560" height="315" src="<?php echo esc_url( 'https://www.youtube-nocookie.com/embed/' . $video_id . '?cc_load_policy=1' ); ?>" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+        <?php endforeach; ?>
+      </section>
     </div>
-  </section>
+  </div>
 <!-- /wp:html -->
